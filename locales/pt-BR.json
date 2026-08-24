@@ -1,0 +1,93 @@
+{
+  "common": {
+    "home": "Início",
+    "features": "Recursos",
+    "about": "Sobre Nós",
+    "contact": "Contacto & Suporte",
+    "support": "Suporte",
+    "login": "Entrar",
+    "logout": "Sair",
+    "dashboard": "Painel",
+    "my_area": "Minha Área",
+    "back_to_dashboard": "Voltar ao Painel",
+    "settings": "Definições",
+    "language": "Idioma",
+    "select_language": "Selecionar Idioma",
+    "save": "Guardar Alterações",
+    "cancel": "Cancelar",
+    "loading": "Carregando...",
+    "confirm": "Confirmar",
+    "actions": "Ações",
+    "search": "Pesquisar...",
+    "status": "Estado",
+    "active": "Ativo",
+    "inactive": "Inativo",
+    "all_rights_reserved": "Todos os direitos reservados.",
+    "powered_by": "Powered by Panda Goods",
+    "made_with_heart": "Feito com paixão para o Futuro da Educação em Angola."
+  },
+  "nav": {
+    "home": "Início",
+    "features": "Recursos",
+    "about": "Sobre",
+    "login": "Entrar",
+    "my_area": "Minha Área",
+    "logout": "Sair"
+  },
+  "footer": {
+    "brand_desc": "O ecossistema líder de gestão escolar, secretaria digital e notificações automáticas de propinas em Angola.",
+    "institutional": "Institucional",
+    "who_we_are": "Quem Somos",
+    "privacy_policy": "Política de Privacidade",
+    "terms_of_use": "Termos de Uso",
+    "quick_access": "Acesso ao Sistema",
+    "school_admin": "🏫 Direção & Secretaria Escolar",
+    "guardian_area": "👨‍👩‍👧 Área do Encarregado",
+    "teacher_portal": "👨‍🏫 Portal do Professor",
+    "student_portal": "🎓 Portal do Estudante",
+    "contact_support": "Contacto & Suporte",
+    "report_problem": "Reportar Falha Técnica",
+    "bugcrowd_badge": "Bugcrowd",
+    "change_language": "Idioma da Interface"
+  },
+  "auth": {
+    "access_identifier": "Identificador de Acesso",
+    "access_placeholder": "E-mail, Nº de Cartão ou Telemóvel",
+    "password": "Palavra-passe",
+    "forgot_password": "Esqueci minha senha",
+    "enter_system": "Entrar no Sistema",
+    "protected_by": "Sessão Protegida por FingerprintJS Pro",
+    "request_demo": "Solicitar Demonstração Gratuita"
+  },
+  "security": {
+    "title": "Cibersegurança & Inteligência de Dispositivos",
+    "fingerprint_summary": "Resumo de Acessos & Inteligência FingerprintJS Pro",
+    "security_score": "Pontuação de Segurança",
+    "device_fingerprint": "Impressão Digital do Dispositivo (Visitor ID)",
+    "risk_level": "Nível de Risco",
+    "safe": "Seguro",
+    "suspicious": "Suspeito",
+    "high_risk": "Alto Risco",
+    "blocked_fraud": "Bloqueado por Fraude",
+    "live_threat_alert": "ALERTA DE SEGURANÇA IMEDIATO"
+  },
+  "admin": {
+    "reset_database_button": "Limpeza Completa & Reset da Base de Dados",
+    "reset_modal_title": "Confirmação de Segurança: Reset Completo da Base de Dados",
+    "reset_modal_warning": "ATENÇÃO: Esta ação é irreversível e administrativa de alto privilégio. Todas as coleções do Firestore (escolas, alunos, professores, propinas, logs de auditoria, secretaria, património) e a cópia local do IndexedDB serão completamente limpas e restauradas para a estrutura inicial de produção.",
+    "reset_modal_items": [
+      "Limpeza de todas as coleções do Firestore",
+      "Limpeza do banco IndexedDB offline local",
+      "Remoção de todo o histórico e logs de auditoria",
+      "Recriação de índices e dados semente de produção"
+    ],
+    "type_confirmation_instruction": "Para autorizar o procedimento, digite a palavra de segurança abaixo:",
+    "type_placeholder": "Digite RESETAR para confirmar",
+    "confirm_word": "RESETAR",
+    "executing_reset": "Executando limpeza profunda do Firestore e IndexedDB...",
+    "confirm_reset_button": "Confirmar e Executar Limpeza",
+    "cancel_button": "Cancelar Operação",
+    "reset_success_toast": "Base de dados e IndexedDB limpos e reinicializados com sucesso para produção!",
+    "reset_error_toast": "Ocorreu uma falha ao limpar as coleções: "
+  }
+}

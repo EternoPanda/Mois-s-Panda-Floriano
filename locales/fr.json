@@ -1,0 +1,93 @@
+{
+  "common": {
+    "home": "Accueil",
+    "features": "Fonctionnalités",
+    "about": "À propos",
+    "contact": "Contact & Support",
+    "support": "Support",
+    "login": "Se connecter",
+    "logout": "Se déconnecter",
+    "dashboard": "Tableau de bord",
+    "my_area": "Mon Espace",
+    "back_to_dashboard": "Retour au tableau de bord",
+    "settings": "Paramètres",
+    "language": "Langue",
+    "select_language": "Sélectionner la langue",
+    "save": "Enregistrer les modifications",
+    "cancel": "Annuler",
+    "loading": "Chargement...",
+    "confirm": "Confirmer",
+    "actions": "Actions",
+    "search": "Rechercher...",
+    "status": "Statut",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "all_rights_reserved": "Tous droits réservés.",
+    "powered_by": "Propulsé par Panda Goods",
+    "made_with_heart": "Conçu avec passion pour l'avenir de l'éducation en Angola."
+  },
+  "nav": {
+    "home": "Accueil",
+    "features": "Fonctionnalités",
+    "about": "À propos",
+    "login": "Connexion",
+    "my_area": "Mon Espace",
+    "logout": "Déconnexion"
+  },
+  "footer": {
+    "brand_desc": "L'écosystème leader de gestion scolaire, secrétariat numérique et notifications automatiques de scolarité en Angola.",
+    "institutional": "Institutionnel",
+    "who_we_are": "Qui Sommes-Nous",
+    "privacy_policy": "Politique de Confidentialité",
+    "terms_of_use": "Conditions d'Utilisation",
+    "quick_access": "Accès au Système",
+    "school_admin": "🏫 Direction & Secrétariat Scolaire",
+    "guardian_area": "👨‍👩‍👧 Espace Tuteurs / Parents",
+    "teacher_portal": "👨‍🏫 Portail Enseignant",
+    "student_portal": "🎓 Portail Étudiant",
+    "contact_support": "Contact & Support",
+    "report_problem": "Signaler un Problème Technique",
+    "bugcrowd_badge": "Bugcrowd",
+    "change_language": "Langue de l'interface"
+  },
+  "auth": {
+    "access_identifier": "Identifiant d'accès",
+    "access_placeholder": "E-mail, N° de Carte ou Téléphone",
+    "password": "Mot de passe",
+    "forgot_password": "Mot de passe oublié",
+    "enter_system": "Se connecter au système",
+    "protected_by": "Session protégée par FingerprintJS Pro",
+    "request_demo": "Demander une démonstration gratuite"
+  },
+  "security": {
+    "title": "Cybersécurité & Renseignement d'Appareil",
+    "fingerprint_summary": "Résumé des Accès & Analyse FingerprintJS Pro",
+    "security_score": "Score de Sécurité",
+    "device_fingerprint": "Empreinte Numérique (Visitor ID)",
+    "risk_level": "Niveau de Risque",
+    "safe": "Sécurisé",
+    "suspicious": "Suspect",
+    "high_risk": "Risque Élevé",
+    "blocked_fraud": "Bloqué (Fraude)",
+    "live_threat_alert": "ALERTE DE SÉCURITÉ IMMÉDIATE"
+  },
+  "admin": {
+    "reset_database_button": "Nettoyage Complet & Réinitialisation de la Base de Données",
+    "reset_modal_title": "Confirmation de Sécurité : Réinitialisation Complète",
+    "reset_modal_warning": "ATTENTION : Il s'agit d'une action administrative irréversible à haut privilège. Toutes les collections Firestore (écoles, élèves, enseignants, frais de scolarité, journaux d'audit, secrétariat, patrimoine) et le stockage local IndexedDB seront entièrement réinitialisés aux valeurs d'origine de production.",
+    "reset_modal_items": [
+      "Effacer toutes les collections du Cloud Firestore",
+      "Vider tous les magasins IndexedDB hors ligne locaux",
+      "Supprimer l'historique complet et les journaux d'audit",
+      "Recréer les schémas et données initiales de production"
+    ],
+    "type_confirmation_instruction": "Pour autoriser l'opération, veuillez saisir le mot de sécurité ci-dessous :",
+    "type_placeholder": "Tapez RESET pour confirmer",
+    "confirm_word": "RESET",
+    "executing_reset": "Purge complète de Firestore et IndexedDB en cours...",
+    "confirm_reset_button": "Confirmer et Réinitialiser",
+    "cancel_button": "Annuler l'Opération",
+    "reset_success_toast": "Base de données et IndexedDB réinitialisées avec succès pour la nouvelle mise en ligne !",
+    "reset_error_toast": "Une erreur est survenue lors du nettoyage des collections : "
+  }
+}

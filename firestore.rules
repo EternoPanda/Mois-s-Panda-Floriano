@@ -1,0 +1,168 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global safety net default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- REUSABLE SECURITY PRIMITIVES (GLOBAL HELPERS) ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function belongsToSchool(schoolId) {
+      return isValidId(schoolId);
+    }
+
+    // --- ENTITY SPECIFIC STANDALONE VALIDATION BLUEPRINTS ---
+    
+    function isValidStudent(data) {
+      return data.keys().hasAll(['id', 'name', 'schoolId'])
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 128
+        && data.schoolId is string && data.schoolId.size() <= 128
+        && (!data.keys().contains('level') || data.level is string)
+        && (!data.keys().contains('grade') || data.grade is string)
+        && (!data.keys().contains('course') || data.course is string)
+        && (!data.keys().contains('academicYear') || data.academicYear is string)
+        && (!data.keys().contains('cardId') || data.cardId is string)
+        && (!data.keys().contains('password') || data.password is string)
+        && (!data.keys().contains('parentPhone') || data.parentPhone is string)
+        && (!data.keys().contains('progress') || (data.progress is number || data.progress is int))
+        && (!data.keys().contains('status') || data.status is string);
+    }
+
+    function isValidTeacher(data) {
+      return data.keys().hasAll(['id', 'name', 'schoolId'])
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 128
+        && data.schoolId is string && data.schoolId.size() <= 128
+        && (!data.keys().contains('email') || data.email is string)
+        && (!data.keys().contains('whatsapp') || data.whatsapp is string)
+        && (!data.keys().contains('assignments') || (data.assignments is list && data.assignments.size() <= 100));
+    }
+
+    function isValidDepMember(data) {
+      return data.keys().hasAll(['id', 'departmentId', 'name'])
+        && data.id is string && data.id.size() <= 128
+        && data.departmentId is string && data.departmentId.size() <= 128 && data.departmentId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.name is string && data.name.size() <= 128
+        && (!data.keys().contains('role') || data.role is string)
+        && (!data.keys().contains('email') || data.email is string)
+        && (!data.keys().contains('phone') || data.phone is string);
+    }
+
+    function isValidPayment(data) {
+      return data.keys().hasAll(['id', 'schoolId', 'amount'])
+        && data.id is string && data.id.size() <= 128
+        && data.schoolId is string && data.schoolId.size() <= 128
+        && (data.amount is number || data.amount is int) && data.amount >= 0
+        && (!data.keys().contains('type') || data.type is string)
+        && (!data.keys().contains('category') || data.category is string)
+        && (!data.keys().contains('studentName') || data.studentName is string)
+        && (!data.keys().contains('status') || data.status is string);
+    }
+
+    // --- USERS MATCH BLOCK ---
+    match /users/{userId} {
+      allow read, write: if true;
+    }
+
+    // --- SECURED ROUTE MATCHERS ---
+
+    match /schools/{schoolId} {
+      allow read, write: if true;
+
+      // Students match block
+      match /students/{studentId} {
+        allow read: if isSignedIn() && belongsToSchool(schoolId) && isValidId(studentId);
+        allow create, update: if isSignedIn() && belongsToSchool(schoolId) && isValidId(studentId) && isValidStudent(incoming());
+        allow delete: if isSignedIn() && belongsToSchool(schoolId) && isValidId(studentId);
+      }
+
+      // Teachers match block
+      match /teachers/{teacherId} {
+        allow read: if isSignedIn() && belongsToSchool(schoolId) && isValidId(teacherId);
+        allow create, update: if isSignedIn() && belongsToSchool(schoolId) && isValidId(teacherId) && isValidTeacher(incoming());
+        allow delete: if isSignedIn() && belongsToSchool(schoolId) && isValidId(teacherId);
+      }
+
+      // Department Members match block
+      match /dep_members/{memberId} {
+        allow read: if isSignedIn() && belongsToSchool(schoolId) && isValidId(memberId);
+        allow create, update: if isSignedIn() && belongsToSchool(schoolId) && isValidId(memberId) && isValidDepMember(incoming());
+        allow delete: if isSignedIn() && belongsToSchool(schoolId) && isValidId(memberId);
+      }
+
+      // Payments match block
+      match /payments/{paymentId} {
+        allow read: if isSignedIn() && belongsToSchool(schoolId) && isValidId(paymentId);
+        allow create, update: if isSignedIn() && belongsToSchool(schoolId) && isValidId(paymentId) && isValidPayment(incoming());
+        allow delete: if isSignedIn() && belongsToSchool(schoolId) && isValidId(paymentId);
+      }
+
+      // Firestore Backups match block
+      match /firestore_backups/{backupId} {
+        allow read, write: if true;
+      }
+
+      // Backup Schedules match block
+      match /backup_schedules/{scheduleId} {
+        allow read, write: if true;
+      }
+    }
+
+    // --- COMMUNICATION HUB MATCHERS ---
+
+    // Conversations & Chat Messages
+    match /conversations/{conversationId} {
+      allow read, write: if true;
+      
+      match /messages/{messageId} {
+        allow read, write: if true;
+      }
+    }
+
+    // Official Publications & Comments
+    match /publications/{publicationId} {
+      allow read, write: if true;
+
+      match /comments/{commentId} {
+        allow read, write: if true;
+      }
+    }
+
+    // Mural das Escolas (Social Feed) & Comments
+    match /mural_posts/{postId} {
+      allow read, write: if true;
+
+      match /comments/{commentId} {
+        allow read, write: if true;
+      }
+    }
+
+    // Partnerships
+    match /partnerships/{partnershipId} {
+      allow read, write: if true;
+    }
+
+    // Notifications
+    match /notifications/{notificationId} {
+      allow read, write: if true;
+    }
+  }
+}

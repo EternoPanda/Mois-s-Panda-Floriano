@@ -1,0 +1,11 @@
+{
+  "name": "Teu Futuro - Gestão Escolar",
+  "description": "Uma plataforma educacional completa que conecta escolas, professores, alunos e encarregados em um único ecossistema inteligente, com controle global pelo CEO.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

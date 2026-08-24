@@ -1,0 +1,289 @@
+{
+  "entities": {
+    "School": {
+      "title": "School",
+      "description": "School institution registration, plan, and contact information",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "password": { "type": "string" },
+        "status": { "type": "string" },
+        "plan": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "ownerPhone": { "type": "string" },
+        "ownerEmail": { "type": "string" },
+        "ownerNif": { "type": "string" },
+        "province": { "type": "string" },
+        "municipality": { "type": "string" },
+        "neighborhood": { "type": "string" },
+        "address": { "type": "string" },
+        "iban": { "type": "string" },
+        "paymentMethods": { "type": "string" }
+      },
+      "required": ["id", "name", "email"]
+    },
+    "User": {
+      "title": "User",
+      "description": "System authenticated user profile",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "password": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "departmentId": { "type": "string" },
+        "isMember": { "type": "boolean" }
+      },
+      "required": ["id", "name", "email", "role"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student academic and personal records",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "level": { "type": "string" },
+        "grade": { "type": "string" },
+        "course": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "cardId": { "type": "string" },
+        "password": { "type": "string" },
+        "fatherName": { "type": "string" },
+        "motherName": { "type": "string" },
+        "parentPhone": { "type": "string" },
+        "parentPhoneSecondary": { "type": "string" },
+        "parentPassword": { "type": "string" },
+        "progress": { "type": "number" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "name", "schoolId"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Teacher profile and assignments",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "email": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "password": { "type": "string" },
+        "assignments": { "type": "array" }
+      },
+      "required": ["id", "name", "schoolId"]
+    },
+    "DepartmentMember": {
+      "title": "Department Member",
+      "description": "Members belonging to administrative and operational school departments",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "departmentId": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "password": { "type": "string" }
+      },
+      "required": ["id", "departmentId", "name"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Finance record representing propina, sheets or booklets payments",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "type": { "type": "string" },
+        "category": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string" },
+        "studentName": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "schoolId", "amount"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Direct message or group conversation",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string" },
+        "title": { "type": "string" },
+        "participants": { "type": "array" },
+        "lastMessage": { "type": "string" },
+        "lastMessageTime": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "type", "participants"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual chat message in a conversation",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "conversationId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string" },
+        "text": { "type": "string" },
+        "mediaType": { "type": "string" },
+        "mediaUrl": { "type": "string" },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["id", "conversationId", "senderId", "text"]
+    },
+    "Publication": {
+      "title": "Publication",
+      "description": "School or CEO announcement or event",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "targetAudience": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title", "description", "category", "targetAudience"]
+    },
+    "MuralPost": {
+      "title": "MuralPost",
+      "description": "Institutional social network post on Mural das Escolas",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "schoolName": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "category": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "schoolId", "title", "content"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "System or communication alert notification",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "title", "message"]
+    },
+    "FirestoreBackup": {
+      "title": "FirestoreBackup",
+      "description": "Firestore backup snapshot document containing collection dumps and metadata",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "triggerType": { "type": "string" },
+        "totalRecords": { "type": "number" },
+        "fileSizeBytes": { "type": "number" },
+        "collectionsCount": { "type": "number" },
+        "status": { "type": "string" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["id", "schoolId", "timestamp", "triggerType"]
+    },
+    "BackupSchedule": {
+      "title": "BackupSchedule",
+      "description": "Automated backup schedule configuration for Firestore database",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "frequency": { "type": "string" },
+        "retentionDays": { "type": "number" },
+        "includedCollections": { "type": "array" },
+        "nextRunTime": { "type": "string" },
+        "lastRunTime": { "type": "string" },
+        "notifyEmail": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "schoolId", "enabled", "frequency"]
+    }
+  },
+  "firestore": {
+    "schools/{schoolId}": {
+      "schema": "School",
+      "description": "School institution document and profile configuration"
+    },
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profile document and auth role mapping"
+    },
+    "schools/{schoolId}/students/{studentId}": {
+      "schema": "Student",
+      "description": "School students subcollection"
+    },
+    "schools/{schoolId}/teachers/{teacherId}": {
+      "schema": "Teacher",
+      "description": "School teachers subcollection"
+    },
+    "schools/{schoolId}/dep_members/{memberId}": {
+      "schema": "DepartmentMember",
+      "description": "School department members subcollection"
+    },
+    "schools/{schoolId}/payments/{paymentId}": {
+      "schema": "Payment",
+      "description": "School financial records subcollection"
+    },
+    "schools/{schoolId}/firestore_backups/{backupId}": {
+      "schema": "FirestoreBackup",
+      "description": "School automated and manual Firestore database backup snapshots"
+    },
+    "schools/{schoolId}/backup_schedules/{scheduleId}": {
+      "schema": "BackupSchedule",
+      "description": "School automated backup schedule configuration"
+    },
+    "conversations/{conversationId}": {
+      "schema": "Conversation",
+      "description": "Top-level collection for conversations"
+    },
+    "conversations/{conversationId}/messages/{messageId}": {
+      "schema": "ChatMessage",
+      "description": "Subcollection for messages inside a conversation"
+    },
+    "publications/{publicationId}": {
+      "schema": "Publication",
+      "description": "Announcements and official events"
+    },
+    "mural_posts/{postId}": {
+      "schema": "MuralPost",
+      "description": "Institutional network posts on Mural das Escolas"
+    },
+    "partnerships/{partnershipId}": {
+      "schema": "Publication",
+      "description": "School partnership requests"
+    },
+    "notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "User notifications"
+    }
+  }
+}

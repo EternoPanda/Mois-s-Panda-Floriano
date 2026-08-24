@@ -1,0 +1,93 @@
+{
+  "common": {
+    "home": "Home",
+    "features": "Features",
+    "about": "About Us",
+    "contact": "Contact & Support",
+    "support": "Support",
+    "login": "Sign In",
+    "logout": "Sign Out",
+    "dashboard": "Dashboard",
+    "my_area": "My Space",
+    "back_to_dashboard": "Back to Dashboard",
+    "settings": "Settings",
+    "language": "Language",
+    "select_language": "Select Language",
+    "save": "Save Changes",
+    "cancel": "Cancel",
+    "loading": "Loading...",
+    "confirm": "Confirm",
+    "actions": "Actions",
+    "search": "Search...",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "all_rights_reserved": "All rights reserved.",
+    "powered_by": "Powered by Panda Goods",
+    "made_with_heart": "Crafted with passion for the Future of Education in Angola."
+  },
+  "nav": {
+    "home": "Home",
+    "features": "Features",
+    "about": "About",
+    "login": "Sign In",
+    "my_area": "My Space",
+    "logout": "Sign Out"
+  },
+  "footer": {
+    "brand_desc": "The leading school management, digital secretariat, and automated tuition payment notification ecosystem in Angola.",
+    "institutional": "Institutional",
+    "who_we_are": "About Us",
+    "privacy_policy": "Privacy Policy",
+    "terms_of_use": "Terms of Service",
+    "quick_access": "System Access",
+    "school_admin": "🏫 School Administration",
+    "guardian_area": "👨‍👩‍👧 Guardian Portal",
+    "teacher_portal": "👨‍🏫 Teacher Portal",
+    "student_portal": "🎓 Student Portal",
+    "contact_support": "Contact & Support",
+    "report_problem": "Report Technical Issue",
+    "bugcrowd_badge": "Bugcrowd",
+    "change_language": "Interface Language"
+  },
+  "auth": {
+    "access_identifier": "Access Identifier",
+    "access_placeholder": "Email, Card Number, or Mobile",
+    "password": "Password",
+    "forgot_password": "Forgot my password",
+    "enter_system": "Sign In to System",
+    "protected_by": "Session Protected by FingerprintJS Pro",
+    "request_demo": "Request Free Demo"
+  },
+  "security": {
+    "title": "Cybersecurity & Device Intelligence",
+    "fingerprint_summary": "Access Summary & FingerprintJS Pro Intelligence",
+    "security_score": "Security Score",
+    "device_fingerprint": "Device Fingerprint (Visitor ID)",
+    "risk_level": "Risk Level",
+    "safe": "Safe",
+    "suspicious": "Suspicious",
+    "high_risk": "High Risk",
+    "blocked_fraud": "Blocked (Fraud)",
+    "live_threat_alert": "IMMEDIATE SECURITY ALERT"
+  },
+  "admin": {
+    "reset_database_button": "Full Database Clean & Reset",
+    "reset_modal_title": "Security Confirmation: Complete Database Reset",
+    "reset_modal_warning": "WARNING: This is an irreversible, high-privilege administrative action. All Firestore collections (schools, students, teachers, tuitions, audit logs, secretariat, assets) and local IndexedDB offline storage will be completely wiped and reset to initial production seeds.",
+    "reset_modal_items": [
+      "Wipe all collections from Cloud Firestore",
+      "Clear all local offline IndexedDB stores",
+      "Remove all audit records and activity history",
+      "Re-seed production baseline schema and configuration"
+    ],
+    "type_confirmation_instruction": "To authorize this operation, please type the confirmation keyword below:",
+    "type_placeholder": "Type RESET to confirm",
+    "confirm_word": "RESET",
+    "executing_reset": "Executing deep purge on Firestore and IndexedDB...",
+    "confirm_reset_button": "Confirm and Execute Clean Reset",
+    "cancel_button": "Cancel Operation",
+    "reset_success_toast": "Database and IndexedDB successfully wiped and re-seeded for clean hosting!",
+    "reset_error_toast": "An error occurred during collection wipe: "
+  }
+}
