@@ -25,7 +25,9 @@ import {
   Building2, 
   Receipt,
   Eye,
-  CheckCircle
+  CheckCircle,
+  Camera,
+  ScanLine
 } from 'lucide-react';
 import { 
   User, 
@@ -34,6 +36,7 @@ import {
   EducationLevel, 
   UserRole,
   Message,
+  SchoolDocument,
   SYSTEM_CLASSES_BY_CATEGORY,
   SYSTEM_COURSES_BY_CATEGORY
 } from '../types';
@@ -45,6 +48,8 @@ import {
 
 import { savePaymentToFirestore, saveStudentToFirestore } from '../utils/firebase';
 import { AcademicConfigConsole } from './AcademicConfigConsole';
+import { DocumentCameraScanner } from './DocumentCameraScanner';
+import { DocumentCameraScannerModal } from './DocumentCameraScannerModal';
 
 const saveToStorage = (key: string, data: any) => {
   localStorage.setItem(key, JSON.stringify(data));
@@ -449,6 +454,12 @@ export const SecretariatConsole: React.FC<SecretariatConsoleProps> = ({
   const [studentViewMode, setStudentViewMode] = useState<'table' | 'cards'>('table');
   const [selectedClassRoster, setSelectedClassRoster] = useState<string>('');
   const [selectedPropinaMonth, setSelectedPropinaMonth] = useState<string>('Junho');
+
+  // Scanner modal state
+  const [isScannerModalOpen, setIsScannerModalOpen] = useState<boolean>(false);
+  const [scannerModalCategory, setScannerModalCategory] = useState<any>('bi_identidade');
+  const [scannerModalStudent, setScannerModalStudent] = useState<{ id: string; name: string; grade?: string } | undefined>(undefined);
+  const [scannedDocFeedback, setScannedDocFeedback] = useState<string>('');
 
   // Forms State
   const [secMatriculaForm, setSecMatriculaForm] = useState({
@@ -1262,6 +1273,7 @@ export const SecretariatConsole: React.FC<SecretariatConsoleProps> = ({
                 {[
                   { key: 'atendimento-matricula', label: 'Matrícula', icon: '🛎️' },
                   { key: 'atendimento-confirmacao', label: 'Confirmação', icon: '✅' },
+                  { key: 'atendimento-scanner', label: 'Scanner de Documentos HD', icon: '📸' },
                   { key: 'atendimento-tratar_doc', label: 'Tratar Documento', icon: '📄' },
                   { key: 'atendimento-justificar_falta', label: 'Justificar Falta', icon: '📝' }
                 ].map(item => (
@@ -1529,7 +1541,20 @@ export const SecretariatConsole: React.FC<SecretariatConsoleProps> = ({
 
                     {/* Número do BI ou Cédula */}
                     <div className="space-y-1">
-                      <label className="text-[10px] font-black text-gray-400 uppercase ml-1">Número do BI ou Cédula</label>
+                      <div className="flex items-center justify-between">
+                        <label className="text-[10px] font-black text-gray-400 uppercase ml-1">Número do BI ou Cédula</label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setScannerModalCategory('bi_identidade');
+                            setScannerModalStudent(secMatriculaForm.name ? { id: 'temp-student', name: secMatriculaForm.name, grade: secMatriculaForm.grade } : undefined);
+                            setIsScannerModalOpen(true);
+                          }}
+                          className="text-[9px] font-black uppercase text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded-lg flex items-center gap-1 transition"
+                        >
+                          <Camera className="w-3 h-3" /> Scan BI 📸
+                        </button>
+                      </div>
                       <input 
                         type="text" 
                         className="w-full p-3 bg-gray-50 border rounded-xl font-bold text-xs outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-all"
@@ -2037,7 +2062,31 @@ export const SecretariatConsole: React.FC<SecretariatConsoleProps> = ({
               </div>
             )}
 
-            {/* 3. ATENDIMENTO: TRATAR DOCUMENTO */}
+            {/* 3. ATENDIMENTO: SCANNER DE DOCUMENTOS HD */}
+            {secMenuKey === 'atendimento-scanner' && (
+              <div className="space-y-6">
+                <DocumentCameraScanner
+                  schoolId={user?.schoolId || 'demo'}
+                  currentUser={{
+                    id: user?.id || 'sec-admin',
+                    name: user?.name || 'Secretaria',
+                    role: user?.role || UserRole.ADMIN,
+                  }}
+                  studentsList={students.map(s => ({
+                    id: s.id,
+                    name: s.name,
+                    grade: s.grade
+                  }))}
+                  initialCategory="bi_identidade"
+                  onDocumentSaved={(doc) => {
+                    setScannedDocFeedback(`Documento "${doc.title}" gravado e adicionado à fila de sincronização com sucesso!`);
+                    setTimeout(() => setScannedDocFeedback(''), 5000);
+                  }}
+                />
+              </div>
+            )}
+
+            {/* 4. ATENDIMENTO: TRATAR DOCUMENTO */}
             {secMenuKey === 'atendimento-tratar_doc' && (
               <div className="space-y-6">
                 <form onSubmit={handleSecretariatDocRequest} className="space-y-4 bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
@@ -4491,6 +4540,40 @@ export const SecretariatConsole: React.FC<SecretariatConsoleProps> = ({
           <span className="text-base">✅</span>
           <span className="text-xs font-bold">{confirmToastMessage}</span>
         </div>
+      )}
+
+      {/* FEEDBACK TOAST FOR SCANNED DOCUMENTS */}
+      {scannedDocFeedback && (
+        <div className="fixed bottom-6 left-6 z-50 bg-indigo-950 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border border-indigo-700/50 animate-fade-in">
+          <span className="text-base">📸</span>
+          <span className="text-xs font-bold">{scannedDocFeedback}</span>
+        </div>
+      )}
+
+      {/* GLOBAL DOCUMENT CAMERA SCANNER MODAL FOR SECRETARIAT */}
+      {isScannerModalOpen && (
+        <DocumentCameraScannerModal
+          isOpen={isScannerModalOpen}
+          schoolId={user?.schoolId || 'demo'}
+          currentUser={{
+            id: user?.id || 'sec-admin',
+            name: user?.name || 'Secretaria',
+            role: user?.role || UserRole.ADMIN,
+          }}
+          studentsList={students.map(s => ({
+            id: s.id,
+            name: s.name,
+            grade: s.grade
+          }))}
+          targetStudent={scannerModalStudent}
+          initialCategory={scannerModalCategory}
+          onDocumentSaved={(doc) => {
+            setScannedDocFeedback(`Documento "${doc.title}" digitalizado com sucesso!`);
+            setIsScannerModalOpen(false);
+            setTimeout(() => setScannedDocFeedback(''), 5000);
+          }}
+          onClose={() => setIsScannerModalOpen(false)}
+        />
       )}
 
     </div>

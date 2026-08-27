@@ -1149,6 +1149,7 @@ export const INITIAL_TEACHER_CANDIDATES: TeacherCandidate[] = [
     graduationYear: '2018',
     teachingLevels: ['Ensino Secundário', 'Médio'],
     subjects: ['Matemática', 'Física', 'Geometria Descritiva'],
+    skills: ['Metodologias Ativas', 'Gestão de Turmas Numerosas', 'Preparação para Exames Nacionais', 'Lousa Digital & Apresentações'],
     experienceYears: 6,
     workRegime: 'Tempo Inteiro',
     isGlobalApplication: true,
@@ -1156,7 +1157,26 @@ export const INITIAL_TEACHER_CANDIDATES: TeacherCandidate[] = [
     salaryExpectation: '180.000 Kz - 250.000 Kz',
     status: 'available',
     createdAt: new Date(Date.now() - 3 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 3 * 86400000).toISOString()
+    updatedAt: new Date(Date.now() - 3 * 86400000).toISOString(),
+    schoolViews: [
+      {
+        schoolId: 'demo',
+        schoolName: 'Complexo Escolar Panda Floriano',
+        viewedAt: new Date(Date.now() - 12 * 3600000).toISOString()
+      }
+    ],
+    notifications: [
+      {
+        id: 'notif-cand1-1',
+        schoolId: 'demo',
+        schoolName: 'Complexo Escolar Panda Floriano',
+        title: 'O colégio "Complexo Escolar Panda Floriano" visualizou o seu perfil',
+        message: 'A equipa de Direção e RH consultou o seu currículo e competências pedagógicas.',
+        type: 'view',
+        createdAt: new Date(Date.now() - 12 * 3600000).toISOString(),
+        read: false
+      }
+    ]
   },
   {
     id: 'cand-2',
@@ -1175,6 +1195,7 @@ export const INITIAL_TEACHER_CANDIDATES: TeacherCandidate[] = [
     graduationYear: '2016',
     teachingLevels: ['Ensino Primário', 'Ensino Secundário'],
     subjects: ['Língua Portuguesa', 'História', 'Literatura Angolana'],
+    skills: ['Alfabetização & Letramento', 'Avaliação Formativa', 'Inclusão & Educação Especial', 'Comunicação Interpessoal'],
     experienceYears: 8,
     workRegime: 'Turno da Manhã',
     isGlobalApplication: true,
@@ -1182,7 +1203,26 @@ export const INITIAL_TEACHER_CANDIDATES: TeacherCandidate[] = [
     salaryExpectation: '160.000 Kz - 220.000 Kz',
     status: 'available',
     createdAt: new Date(Date.now() - 5 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 5 * 86400000).toISOString()
+    updatedAt: new Date(Date.now() - 5 * 86400000).toISOString(),
+    schoolViews: [
+      {
+        schoolId: 'demo',
+        schoolName: 'Colégio Santa Teresinha',
+        viewedAt: new Date(Date.now() - 24 * 3600000).toISOString()
+      }
+    ],
+    notifications: [
+      {
+        id: 'notif-cand2-1',
+        schoolId: 'demo',
+        schoolName: 'Colégio Santa Teresinha',
+        title: 'Convite para Entrevista: Colégio Santa Teresinha',
+        message: 'O colégio selecionou o seu perfil para a vaga de Docente de Língua Portuguesa.',
+        type: 'interview',
+        createdAt: new Date(Date.now() - 24 * 3600000).toISOString(),
+        read: false
+      }
+    ]
   },
   {
     id: 'cand-3',
@@ -1201,6 +1241,7 @@ export const INITIAL_TEACHER_CANDIDATES: TeacherCandidate[] = [
     graduationYear: '2020',
     teachingLevels: ['Ensino Secundário', 'Médio'],
     subjects: ['Informática', 'TIC', 'Programação Web', 'Redes de Computadores'],
+    skills: ['Tecnologias Educativas / TIC', 'STEM / Robótica', 'Laboratório Prático', 'Didática do Ensino Médio'],
     experienceYears: 4,
     workRegime: 'Tempo Inteiro',
     isGlobalApplication: true,
@@ -1227,6 +1268,7 @@ export const INITIAL_TEACHER_CANDIDATES: TeacherCandidate[] = [
     graduationYear: '2019',
     teachingLevels: ['Ensino Secundário', 'Médio'],
     subjects: ['Inglês', 'Francês'],
+    skills: ['Inglês Fluente', 'Orientação Vocacional', 'Metodologias Ativas', 'Comunicação Oral'],
     experienceYears: 5,
     workRegime: 'Turno da Tarde',
     isGlobalApplication: true,
@@ -1253,6 +1295,7 @@ export const INITIAL_TEACHER_CANDIDATES: TeacherCandidate[] = [
     graduationYear: '2017',
     teachingLevels: ['Ensino Secundário', 'Médio'],
     subjects: ['Biologia', 'Química', 'Ciências da Natureza'],
+    skills: ['Laboratório Experimental', 'Metodologias Ativas', 'Feiras de Ciências', 'Educação Ambiental'],
     experienceYears: 7,
     workRegime: 'Flexível',
     isGlobalApplication: true,
@@ -1289,6 +1332,335 @@ export const seedInitialTeacherCandidatesIfEmpty = async (): Promise<void> => {
     }
   }
 };
+
+// ==========================================
+// STUDENT ATTENDANCE FIRESTORE HELPERS
+// ==========================================
+
+export const saveAttendanceToFirestore = async (schoolId: string, record: any) => {
+  const collectionPath = `schools/${schoolId}/attendance`;
+  try {
+    const attId = record.id || `att_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+    const dataToSave = {
+      ...record,
+      id: attId,
+      schoolId,
+      updatedAt: new Date().toISOString()
+    };
+    await setDoc(doc(db, collectionPath, attId), dataToSave, { merge: true });
+    return attId;
+  } catch (error) {
+    console.error("Error saving attendance to Firestore:", error);
+    handleFirestoreError(error, "saveAttendance", collectionPath);
+    return null;
+  }
+};
+
+export const batchSaveAttendanceToFirestore = async (schoolId: string, records: any[]) => {
+  for (const r of records) {
+    await saveAttendanceToFirestore(schoolId, r);
+  }
+};
+
+export const listenToAttendance = (schoolId: string, callback: (records: any[]) => void) => {
+  const collectionPath = `schools/${schoolId}/attendance`;
+  const q = collection(db, collectionPath);
+  return onSnapshot(q, (snapshot) => {
+    const list: any[] = [];
+    snapshot.forEach((d) => {
+      list.push({ id: d.id, ...d.data() });
+    });
+    list.sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
+    callback(list);
+  }, (error) => {
+    console.warn("Error listening to attendance in Firestore:", error);
+    handleFirestoreError(error, "listenToAttendance", collectionPath);
+    // fallback to local cache
+    try {
+      const cached = JSON.parse(localStorage.getItem(`tf_attendance_${schoolId}`) || '[]');
+      callback(cached);
+    } catch (e) {
+      callback([]);
+    }
+  });
+};
+
+// ==========================================
+// GUARDIAN AUTOMATED NOTIFICATIONS & TRIGGERS
+// ==========================================
+
+export interface GuardianNotificationItem {
+  id: string;
+  schoolId: string;
+  schoolName?: string;
+  guardianId?: string;
+  guardianPhone?: string;
+  studentId?: string;
+  studentName?: string;
+  type: 'event_reminder' | 'payment_reminder' | 'urgent_announcement' | 'academic_alert';
+  title: string;
+  message: string;
+  triggerType: 'MANUAL_BATCH' | 'FIRESTORE_TRIGGER_AUTO' | 'SCHEDULED_TRIGGER';
+  triggerRuleName?: string;
+  eventDate?: string;
+  paymentDetails?: {
+    month?: string;
+    amount?: number;
+    dueDate?: string;
+    iban?: string;
+  };
+  status: 'delivered' | 'pending' | 'failed';
+  read: boolean;
+  createdAt: string;
+}
+
+export interface NotificationTriggerRule {
+  id: string;
+  schoolId: string;
+  name: string;
+  category: 'EVENT' | 'PAYMENT' | 'GENERAL';
+  triggerCondition: 'upcoming_event_3days' | 'upcoming_event_1day' | 'tuition_due_date' | 'tuition_overdue_warning' | 'immediate_broadcast';
+  targetAudience: 'ALL_GUARDIANS' | 'OVERDUE_ONLY' | 'BY_LEVEL' | 'BY_GRADE';
+  levelFilter?: string;
+  gradeFilter?: string;
+  titleTemplate: string;
+  messageTemplate: string;
+  isActive: boolean;
+  lastTriggeredAt?: string;
+  dispatchedCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const saveNotificationTriggerRule = async (schoolId: string, rule: Partial<NotificationTriggerRule>) => {
+  const collectionPath = `schools/${schoolId}/notification_triggers`;
+  try {
+    const ruleId = rule.id || `trig_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+    const dataToSave: NotificationTriggerRule = {
+      id: ruleId,
+      schoolId,
+      name: rule.name || 'Nova Regra de Notificação',
+      category: rule.category || 'EVENT',
+      triggerCondition: rule.triggerCondition || 'immediate_broadcast',
+      targetAudience: rule.targetAudience || 'ALL_GUARDIANS',
+      levelFilter: rule.levelFilter || 'all',
+      gradeFilter: rule.gradeFilter || 'all',
+      titleTemplate: rule.titleTemplate || '',
+      messageTemplate: rule.messageTemplate || '',
+      isActive: rule.isActive ?? true,
+      lastTriggeredAt: rule.lastTriggeredAt || new Date().toISOString(),
+      dispatchedCount: rule.dispatchedCount || 0,
+      createdAt: rule.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    await setDoc(doc(db, collectionPath, ruleId), dataToSave, { merge: true });
+    return dataToSave;
+  } catch (error) {
+    console.error("Error saving notification trigger rule:", error);
+    handleFirestoreError(error, "saveNotificationTriggerRule", collectionPath);
+    return null;
+  }
+};
+
+export const listenToNotificationTriggers = (schoolId: string, callback: (rules: NotificationTriggerRule[]) => void) => {
+  const collectionPath = `schools/${schoolId}/notification_triggers`;
+  const q = collection(db, collectionPath);
+  return onSnapshot(q, (snapshot) => {
+    const list: NotificationTriggerRule[] = [];
+    snapshot.forEach((d) => {
+      list.push({ id: d.id, ...d.data() } as NotificationTriggerRule);
+    });
+    list.sort((a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime());
+    callback(list);
+  }, (error) => {
+    console.warn("Error listening to notification triggers in Firestore:", error);
+    handleFirestoreError(error, "listenToNotificationTriggers", collectionPath);
+  });
+};
+
+export const deleteNotificationTriggerRule = async (schoolId: string, triggerId: string) => {
+  const collectionPath = `schools/${schoolId}/notification_triggers`;
+  try {
+    await deleteDoc(doc(db, collectionPath, triggerId));
+  } catch (error) {
+    console.error("Error deleting trigger rule:", error);
+    handleFirestoreError(error, "deleteNotificationTriggerRule", collectionPath);
+  }
+};
+
+export const saveGuardianNotification = async (schoolId: string, notif: Partial<GuardianNotificationItem>) => {
+  const collectionPath = `schools/${schoolId}/guardian_notifications`;
+  try {
+    const notifId = notif.id || `gnotif_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+    const dataToSave = {
+      ...notif,
+      id: notifId,
+      schoolId,
+      status: notif.status || 'delivered',
+      read: notif.read ?? false,
+      createdAt: notif.createdAt || new Date().toISOString()
+    };
+    await setDoc(doc(db, collectionPath, notifId), dataToSave);
+
+    // Also write to top-level notifications so guardians see it instantly in AlertNotificationsPanel
+    const topLevelNotifId = `alert_${notifId}`;
+    await setDoc(doc(db, 'notifications', topLevelNotifId), {
+      id: topLevelNotifId,
+      userId: notif.guardianPhone || notif.studentId || 'all',
+      studentId: notif.studentId,
+      targetStudentId: notif.studentId,
+      role: 'GUARDIAN',
+      title: notif.title,
+      message: notif.message,
+      type: notif.type === 'payment_reminder' ? 'tuition' : 'announcement',
+      read: false,
+      schoolId,
+      createdAt: new Date().toISOString()
+    });
+
+    return dataToSave;
+  } catch (error) {
+    console.error("Error saving guardian notification:", error);
+    handleFirestoreError(error, "saveGuardianNotification", collectionPath);
+    return null;
+  }
+};
+
+export const listenToGuardianNotifications = (schoolId: string, callback: (notifs: GuardianNotificationItem[]) => void) => {
+  const collectionPath = `schools/${schoolId}/guardian_notifications`;
+  const q = collection(db, collectionPath);
+  return onSnapshot(q, (snapshot) => {
+    const list: GuardianNotificationItem[] = [];
+    snapshot.forEach((d) => {
+      list.push({ id: d.id, ...d.data() } as GuardianNotificationItem);
+    });
+    list.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+    callback(list);
+  }, (error) => {
+    console.warn("Error listening to guardian notifications:", error);
+    handleFirestoreError(error, "listenToGuardianNotifications", collectionPath);
+  });
+};
+
+/**
+ * Dispatch automated batch notifications to registered guardians
+ * triggered by School Administrator for Events or Payment Reminders
+ */
+export const dispatchAutomatedGuardianNotifications = async (
+  schoolId: string,
+  schoolName: string,
+  payload: {
+    type: 'event_reminder' | 'payment_reminder' | 'urgent_announcement';
+    title: string;
+    messageTemplate: string;
+    eventDate?: string;
+    eventTime?: string;
+    eventLocation?: string;
+    paymentMonth?: string;
+    paymentAmount?: number;
+    schoolIban?: string;
+    triggerRuleName?: string;
+    students: Student[];
+    filterCriteria?: {
+      targetAudience: string;
+      level?: string;
+      grade?: string;
+      onlyOverdue?: boolean;
+    };
+  }
+): Promise<{ success: boolean; dispatchedCount: number; notifications: GuardianNotificationItem[] }> => {
+  const dispatchedList: GuardianNotificationItem[] = [];
+  const timestamp = new Date().toISOString();
+
+  let targetStudents = [...payload.students];
+
+  if (payload.filterCriteria) {
+    const { level, grade } = payload.filterCriteria;
+    if (level && level !== 'all') {
+      targetStudents = targetStudents.filter(s => s.level === level);
+    }
+    if (grade && grade !== 'all' && grade !== 'Todas') {
+      targetStudents = targetStudents.filter(s => s.grade === grade);
+    }
+  }
+
+  // Filter students who have registered guardians
+  const eligibleStudents = targetStudents.filter(s => s.parentPhone || s.parentPhoneSecondary || s.fatherName || s.motherName);
+
+  for (const student of eligibleStudents) {
+    const guardianName = student.fatherName || student.motherName || 'Encarregado(a) de Educação';
+    const guardianPhone = student.parentPhone || student.parentPhoneSecondary || '';
+
+    // Interpolate dynamic template placeholders
+    let interpolatedMessage = payload.messageTemplate
+      .replace(/{NOME_ENCARREGADO}/g, guardianName)
+      .replace(/{NOME_ALUNO}/g, student.name)
+      .replace(/{CLASSE}/g, student.grade || student.level)
+      .replace(/{NIVEL}/g, student.level)
+      .replace(/{CURSO}/g, student.course || 'Geral')
+      .replace(/{ESCOLA}/g, schoolName)
+      .replace(/{DATA_EVENTO}/g, payload.eventDate || new Date().toLocaleDateString('pt-PT'))
+      .replace(/{HORA_EVENTO}/g, payload.eventTime || '09:00')
+      .replace(/{LOCAL}/g, payload.eventLocation || schoolName)
+      .replace(/{MES_PROPINA}/g, payload.paymentMonth || 'Atual')
+      .replace(/{VALOR_KZ}/g, payload.paymentAmount ? payload.paymentAmount.toLocaleString('pt-AO') : '15.000')
+      .replace(/{IBAN_ESCOLA}/g, payload.schoolIban || 'AO06 0040 0000 1234 5678 9012 3');
+
+    let interpolatedTitle = payload.title
+      .replace(/{NOME_ALUNO}/g, student.name)
+      .replace(/{CLASSE}/g, student.grade || student.level);
+
+    const notifItem: Partial<GuardianNotificationItem> = {
+      id: `gnotif_${Date.now()}_${student.id}`,
+      schoolId,
+      schoolName,
+      guardianId: guardianPhone || student.id,
+      guardianPhone,
+      studentId: student.id,
+      studentName: student.name,
+      type: payload.type,
+      title: interpolatedTitle,
+      message: interpolatedMessage,
+      triggerType: payload.triggerRuleName ? 'FIRESTORE_TRIGGER_AUTO' : 'MANUAL_BATCH',
+      triggerRuleName: payload.triggerRuleName || 'Disparo Administrativo Firestore',
+      eventDate: payload.eventDate,
+      paymentDetails: payload.type === 'payment_reminder' ? {
+        month: payload.paymentMonth,
+        amount: payload.paymentAmount,
+        dueDate: payload.eventDate,
+        iban: payload.schoolIban
+      } : undefined,
+      status: 'delivered',
+      read: false,
+      createdAt: timestamp
+    };
+
+    await saveGuardianNotification(schoolId, notifItem);
+    dispatchedList.push(notifItem as GuardianNotificationItem);
+  }
+
+  // Also record trigger audit in notification_triggers if rule name supplied
+  if (payload.triggerRuleName) {
+    try {
+      const triggerDocRef = doc(db, `schools/${schoolId}/notification_triggers`, `trig_last_execution`);
+      await setDoc(triggerDocRef, {
+        lastExecutionTime: timestamp,
+        lastRuleName: payload.triggerRuleName,
+        dispatchedCount: dispatchedList.length,
+        type: payload.type
+      }, { merge: true });
+    } catch (e) {
+      console.warn("Could not record trigger audit", e);
+    }
+  }
+
+  return {
+    success: true,
+    dispatchedCount: dispatchedList.length,
+    notifications: dispatchedList
+  };
+};
+
 
 
 

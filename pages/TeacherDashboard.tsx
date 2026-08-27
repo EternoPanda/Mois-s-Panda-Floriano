@@ -8,9 +8,15 @@ import {
   ClipboardList, Plus, Trash, Search, FileCheck, Check, X, 
   FileText, Compass, AlertCircle, Edit, BarChart2, BookMarked,
   Layers, UserCheck, PlayCircle, Settings, Mail, Phone, Lock,
-  Video, Link, Download, Send, CheckCircle, HelpCircle, Activity
+  Video, Link, Download, Send, CheckCircle, HelpCircle, Activity,
+  Briefcase, Camera
 } from 'lucide-react';
 import { AlertNotificationsPanel } from '../components/AlertNotificationsPanel';
+import { TeacherProfileApplicationConsole } from '../components/TeacherProfileApplicationConsole';
+import { RoleBasedStatsSummary } from '../components/RoleBasedStatsSummary';
+import { OfflineSyncBadge } from '../components/OfflineSyncBadge';
+import { DocumentCameraScanner } from '../components/DocumentCameraScanner';
+import { offlineStorage } from '../utils/offlineStorage';
 import { 
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, 
   CartesianGrid, Tooltip, PieChart, Pie, Cell, Legend 
@@ -230,7 +236,7 @@ const TeacherDashboard: React.FC = () => {
   }, [lessons, tasks, evaluations, grades, teacherData, assignedClasses]);
 
   // Action Handlers
-  const handleAddLesson = (e: React.FormEvent) => {
+  const handleAddLesson = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newLesson.title) return;
     const created = {
@@ -248,11 +254,22 @@ const TeacherDashboard: React.FC = () => {
       teacherName: teacherData?.name
     };
     syncLessons([...lessons, created]);
+
+    await offlineStorage.enqueueAction({
+      type: 'CREATE_LESSON',
+      schoolId: schoolId,
+      userId: teacherData?.id,
+      userName: teacherData?.name,
+      userRole: UserRole.TEACHER,
+      title: `Aula: ${newLesson.title}`,
+      data: created
+    });
+
     setNewLesson({ title: '', type: 'pdf', link: '', notes: '' });
-    alert('Material de Aula Publicado!');
+    alert('Material de Aula Publicado (guardado localmente e preparado para sincronização)!');
   };
 
-  const handleAddTask = (e: React.FormEvent) => {
+  const handleAddTask = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTask.title || !newTask.dueDate) return;
     const created = {
@@ -267,11 +284,22 @@ const TeacherDashboard: React.FC = () => {
       teacherId: teacherData?.id
     };
     syncTasks([...tasks, created]);
+
+    await offlineStorage.enqueueAction({
+      type: 'CREATE_TASK',
+      schoolId: schoolId,
+      userId: teacherData?.id,
+      userName: teacherData?.name,
+      userRole: UserRole.TEACHER,
+      title: `Tarefa: ${newTask.title}`,
+      data: created
+    });
+
     setNewTask({ title: '', type: 'Trabalho', points: 20, dueDate: '', desc: '' });
-    alert('Nova Tarefa Publicada!');
+    alert('Nova Tarefa Publicada (disponível offline para os alunos)!');
   };
 
-  const handleAddEvaluation = (e: React.FormEvent) => {
+  const handleAddEvaluation = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newEval.title || !newEval.date) return;
     const created = {
@@ -285,11 +313,22 @@ const TeacherDashboard: React.FC = () => {
       teacherId: teacherData?.id
     };
     syncEvaluations([...evaluations, created]);
+
+    await offlineStorage.enqueueAction({
+      type: 'CREATE_EVALUATION',
+      schoolId: schoolId,
+      userId: teacherData?.id,
+      userName: teacherData?.name,
+      userRole: UserRole.TEACHER,
+      title: `Avaliação: ${newEval.title}`,
+      data: created
+    });
+
     setNewEval({ title: '', type: 'Teste', points: 20, date: '' });
-    alert('Sistema de Avaliação Configurado!');
+    alert('Sistema de Avaliação Configurado com sucesso!');
   };
 
-  const handleSaveGrades = () => {
+  const handleSaveGrades = async () => {
     let updated = [...grades];
     activeClassStudents.forEach(s => {
       const inputs = gradeInputs[s.id] || { ac: '', trabalho: '', teste: '', prova: '' };
@@ -327,6 +366,21 @@ const TeacherDashboard: React.FC = () => {
 
     syncGrades(updated);
 
+    await offlineStorage.enqueueAction({
+      type: 'SAVE_GRADES',
+      schoolId: schoolId,
+      userId: teacherData?.id,
+      userName: teacherData?.name,
+      userRole: UserRole.TEACHER,
+      title: `Notas: ${selectedSubject} (${selectedClassId})`,
+      data: {
+        grades: updated.filter(g => g.classId === selectedClassId && g.subjectName === selectedSubject && g.term === selectedTerm),
+        term: selectedTerm,
+        classId: selectedClassId,
+        subjectName: selectedSubject
+      }
+    });
+
     // Push grade release notification messages for real-time toasts
     try {
       const msgs: Message[] = JSON.parse(localStorage.getItem('teu_futuro_messages') || '[]');
@@ -348,10 +402,10 @@ const TeacherDashboard: React.FC = () => {
       console.error(e);
     }
 
-    alert('Notas Lançadas e Enviadas para Secretaria, Alunos e Encarregados com sucesso!');
+    alert('Notas Lançadas e Guardadas com segurança (com suporte offline & sync)!');
   };
 
-  const handleSaveAttendance = () => {
+  const handleSaveAttendance = async () => {
     let updated = [...attendance];
     activeClassStudents.forEach(s => {
       const status = attendanceInputs[s.id] || 'Presente';
@@ -374,6 +428,21 @@ const TeacherDashboard: React.FC = () => {
     });
 
     syncAttendance(updated);
+
+    await offlineStorage.enqueueAction({
+      type: 'SAVE_ATTENDANCE',
+      schoolId: schoolId,
+      userId: teacherData?.id,
+      userName: teacherData?.name,
+      userRole: UserRole.TEACHER,
+      title: `Presenças: ${selectedClassId} (${attendanceDate})`,
+      data: {
+        records: updated.filter(a => a.classId === selectedClassId && a.date === attendanceDate),
+        date: attendanceDate,
+        classId: selectedClassId
+      }
+    });
+
     alert(`Controle de Presença gravado com sucesso para a data ${attendanceDate}!`);
   };
 
@@ -472,6 +541,7 @@ const TeacherDashboard: React.FC = () => {
           </div>
         </div>
         <div className="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end">
+          <OfflineSyncBadge schoolId={schoolId} userId={teacherData?.id} />
           <div className="bg-gray-100 p-1.5 rounded-2xl flex gap-1 border border-gray-200">
             <select 
               value={selectedClassId} 
@@ -501,12 +571,14 @@ const TeacherDashboard: React.FC = () => {
         <div className="flex gap-2 min-w-max">
           {[
             { id: 'dashboard', label: 'Painel Geral', icon: BarChart2 },
+            { id: 'candidaturas', label: 'Candidaturas & Vagas', icon: GraduationCap },
             { id: 'perfil', label: 'Cadastro & Perfil', icon: Users },
             { id: 'disciplinas', label: 'Disciplinas', icon: Compass },
             { id: 'turmas', label: 'Gestão de Turmas', icon: Layers },
             { id: 'conteudo', label: 'Publicar Conteúdo', icon: BookOpen },
             { id: 'tarefas', label: 'Gestão de Tarefas', icon: ClipboardList },
             { id: 'avaliacoes', label: 'Avaliações', icon: Award },
+            { id: 'scanner', label: 'Scanner de Provas & Aulas', icon: Camera },
             { id: 'notas', label: 'Lançar Notas', icon: FileCheck },
             { id: 'frequencia', label: 'Frequência', icon: UserCheck },
             { id: 'chat', label: 'Chat Disciplina', icon: Send },
@@ -540,6 +612,22 @@ const TeacherDashboard: React.FC = () => {
         {/* ==================== 1. DASHBOARD ==================== */}
         {activeTab === 'dashboard' && (
           <div className="space-y-8">
+            <RoleBasedStatsSummary
+              user={{
+                id: teacherData.id,
+                name: teacherData.name,
+                email: teacherData.email,
+                role: UserRole.TEACHER,
+                schoolId: schoolId
+              }}
+              teachers={[teacherData]}
+              students={students}
+              tasks={tasks}
+              evaluations={evaluations}
+              grades={grades}
+              attendance={attendance}
+            />
+
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
               <div className="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm flex items-center justify-between">
                 <div>
@@ -592,19 +680,27 @@ const TeacherDashboard: React.FC = () => {
                   <p className="text-[10px] text-gray-400 font-bold uppercase mt-1">Gestão rápida das disciplinas atribuídas</p>
                 </div>
                 <div className="space-y-3">
-                  <button onClick={() => setActiveTab('notas')} className="w-full py-4 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-wider hover:bg-indigo-700 transition">
+                  <button onClick={() => setActiveTab('candidaturas')} className="w-full py-4 bg-indigo-50 border border-indigo-200 text-indigo-700 rounded-2xl font-black text-xs uppercase tracking-wider hover:bg-indigo-100 transition flex items-center justify-center gap-2 cursor-pointer">
+                    <GraduationCap className="w-4 h-4" /> Minhas Candidaturas & Vagas
+                  </button>
+                  <button onClick={() => setActiveTab('notas')} className="w-full py-4 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-wider hover:bg-indigo-700 transition cursor-pointer">
                     Lançar Notas Agora
                   </button>
-                  <button onClick={() => setActiveTab('frequencia')} className="w-full py-4 bg-gray-900 text-white rounded-2xl font-black text-xs uppercase tracking-wider hover:bg-black transition">
+                  <button onClick={() => setActiveTab('frequencia')} className="w-full py-4 bg-gray-900 text-white rounded-2xl font-black text-xs uppercase tracking-wider hover:bg-black transition cursor-pointer">
                     Marcar Presenças
                   </button>
-                  <button onClick={() => setActiveTab('conteudo')} className="w-full py-4 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-2xl font-black text-xs uppercase tracking-wider transition">
+                  <button onClick={() => setActiveTab('conteudo')} className="w-full py-4 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-2xl font-black text-xs uppercase tracking-wider transition cursor-pointer">
                     Publicar Nova Aula
                   </button>
                 </div>
               </div>
             </div>
           </div>
+        )}
+
+        {/* ==================== 1.1 CANDIDATURAS & PERFIL PROFISSIONAL ==================== */}
+        {activeTab === 'candidaturas' && (
+          <TeacherProfileApplicationConsole user={user} />
         )}
 
         {/* ==================== 2. CADASTRO & PERFIL ==================== */}
@@ -906,6 +1002,29 @@ const TeacherDashboard: React.FC = () => {
                 ))}
               </div>
             </div>
+          </div>
+        )}
+
+        {/* ==================== SCANNER DE PROVAS & AULAS ==================== */}
+        {activeTab === 'scanner' && (
+          <div className="space-y-6">
+            <DocumentCameraScanner
+              schoolId={schoolId}
+              currentUser={{
+                id: teacherData.id,
+                name: teacherData.name,
+                role: UserRole.TEACHER,
+              }}
+              studentsList={activeClassStudents.map(s => ({
+                id: s.id,
+                name: s.name,
+                grade: s.grade,
+              }))}
+              initialCategory="atividade"
+              onDocumentSaved={(doc) => {
+                alert(`Documento "${doc.title}" digitalizado e enfileirado no armazenamento offline!`);
+              }}
+            />
           </div>
         )}
 

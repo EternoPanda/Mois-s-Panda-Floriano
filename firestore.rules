@@ -115,6 +115,21 @@ service cloud.firestore {
         allow delete: if isSignedIn() && belongsToSchool(schoolId) && isValidId(paymentId);
       }
 
+      // Attendance records match block
+      match /attendance/{attendanceId} {
+        allow read, write: if true;
+      }
+
+      // Guardian automated notifications
+      match /guardian_notifications/{notificationId} {
+        allow read, write: if true;
+      }
+
+      // Notification automation triggers
+      match /notification_triggers/{triggerId} {
+        allow read, write: if true;
+      }
+
       // Firestore Backups match block
       match /firestore_backups/{backupId} {
         allow read, write: if true;
@@ -124,6 +139,11 @@ service cloud.firestore {
       match /backup_schedules/{scheduleId} {
         allow read, write: if true;
       }
+    }
+
+    // --- TEACHER TALENT POOL CANDIDATES ---
+    match /teacher_candidates/{candidateId} {
+      allow read, write: if true;
     }
 
     // --- COMMUNICATION HUB MATCHERS ---

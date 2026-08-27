@@ -41,8 +41,12 @@ import { PedagogicalConsole } from '../components/PedagogicalConsole';
 import { PedagogicalDashboard } from '../components/PedagogicalDashboard';
 import { SchoolGalleryConsole } from '../components/SchoolGalleryConsole';
 import { AcademicConfigConsole } from '../components/AcademicConfigConsole';
+import { TeacherRecruitmentConsole } from '../components/TeacherRecruitmentConsole';
+import { GuardianNotificationTriggerConsole } from '../components/GuardianNotificationTriggerConsole';
 import { StudentQrModal } from '../components/StudentQrModal';
 import { StudentDirectoryView } from '../components/StudentDirectoryView';
+import { RoleBasedStatsSummary } from '../components/RoleBasedStatsSummary';
+import { OfflineSyncBadge } from '../components/OfflineSyncBadge';
 import { 
   db, 
   listenToPayments, 
@@ -2007,6 +2011,7 @@ const SchoolDashboard: React.FC = () => {
                 : user?.name}
             </h1>
           </div>
+          <OfflineSyncBadge schoolId={user?.schoolId || user?.id} userId={user?.id} />
           {!user?.isMember && (
             <button
               onClick={() => downloadSchoolReport(user?.name || 'Escola', user?.plan || 'Profissional', schoolSettings, students, teachers)}
@@ -2019,42 +2024,58 @@ const SchoolDashboard: React.FC = () => {
         </div>
         <div className="flex flex-wrap justify-center gap-2">
           {isSchoolAdmin ? (
-            // School Admin (SCHOOL_ADMIN) sees core admin tabs (Painel Pedagógico e Património are restricted to department members)
-            ['main', 'academic_config', 'departments', 'teachers', 'students', 'pautas', 'gallery', 'communication', 'settings'].map(tab => (
+            // School Admin (SCHOOL_ADMIN) sees core admin tabs
+            ['main', 'academic_config', 'guardian_triggers', 'departments', 'recruitment', 'teachers', 'students', 'pautas', 'gallery', 'communication', 'settings'].map(tab => (
               <button key={tab} onClick={() => setActiveTab(tab as any)} className={`px-4 py-2 rounded-xl text-[10px] font-black transition-all uppercase tracking-tight ${activeTab === tab ? 'bg-gray-900 text-white shadow-lg' : 'bg-white text-gray-400 hover:bg-gray-100'}`}>
-                {tab === 'main' ? 'Início' : tab === 'academic_config' ? '⚙️ Config. Académica' : tab === 'departments' ? 'Departamentos' : tab === 'pedagogical_dashboard' ? 'Painel Pedagógico' : tab === 'teachers' ? 'Professores' : tab === 'students' ? 'Alunos' : tab === 'pautas' ? 'Pautas de Notas' : tab === 'gallery' ? '📸 Galeria & Eventos' : tab === 'communication' ? 'Chat' : tab === 'patrimonio' ? 'Património' : 'Definições'}
+                {tab === 'main' ? 'Início' : tab === 'academic_config' ? '⚙️ Config. Académica' : tab === 'guardian_triggers' ? '🔔 Notificações Encarregados' : tab === 'departments' ? 'Departamentos' : tab === 'recruitment' ? '👨‍🏫 Recrutamento' : tab === 'pedagogical_dashboard' ? 'Painel Pedagógico' : tab === 'teachers' ? 'Professores' : tab === 'students' ? 'Alunos' : tab === 'pautas' ? 'Pautas de Notas' : tab === 'gallery' ? '📸 Galeria & Eventos' : tab === 'communication' ? 'Chat' : tab === 'patrimonio' ? 'Património' : 'Definições'}
               </button>
             ))
           ) : (
             // If user is a MEMBER or non-SCHOOL_ADMIN, show tabs based on dynamic department permissions.
-            // Note: Academic Config is strictly hidden for MEMBER role users.
             user?.departmentId !== 'secretaria' && user?.departmentId !== 'seguranca' && (
-              ['main', 'departments', 'pedagogical_dashboard', 'teachers', 'students', 'pautas', 'gallery', 'communication', 'patrimonio']
+              ['main', 'guardian_triggers', 'departments', 'recruitment', 'pedagogical_dashboard', 'teachers', 'students', 'pautas', 'gallery', 'communication', 'patrimonio']
                 .filter(tab => {
                   if (tab === 'academic_config') return false; // Strictly restricted to SCHOOL_ADMIN
                   if (user?.departmentId === 'pedagogica') {
-                    return ['pedagogical_dashboard', 'teachers', 'students', 'pautas', 'gallery', 'communication'].includes(tab);
+                    return ['pedagogical_dashboard', 'guardian_triggers', 'recruitment', 'teachers', 'students', 'pautas', 'gallery', 'communication'].includes(tab);
                   }
                   if (user?.departmentId === 'administrativa') {
-                    return ['main', 'teachers', 'students', 'pautas', 'gallery', 'departments'].includes(tab);
+                    return ['main', 'guardian_triggers', 'recruitment', 'teachers', 'students', 'pautas', 'gallery', 'departments'].includes(tab);
                   }
                   if (user?.departmentId === 'rh') {
-                    return ['departments'].includes(tab);
+                    return ['departments', 'recruitment'].includes(tab);
                   }
                   if (user?.departmentId === 'patrimonio') {
                     return ['patrimonio'].includes(tab);
                   }
-                  return ['main', 'teachers', 'students', 'gallery', 'communication'].includes(tab);
+                  return ['main', 'guardian_triggers', 'recruitment', 'teachers', 'students', 'gallery', 'communication'].includes(tab);
                 })
                 .map(tab => (
                   <button key={tab} onClick={() => setActiveTab(tab as any)} className={`px-4 py-2 rounded-xl text-[10px] font-black transition-all uppercase tracking-tight ${activeTab === tab ? 'bg-gray-900 text-white shadow-lg' : 'bg-white text-gray-400 hover:bg-gray-100'}`}>
-                    {tab === 'main' ? 'Início' : tab === 'academic_config' ? '⚙️ Config. Académica' : tab === 'departments' ? 'Departamentos' : tab === 'pedagogical_dashboard' ? 'Painel Pedagógico' : tab === 'teachers' ? 'Professores' : tab === 'students' ? 'Alunos' : tab === 'pautas' ? 'Pautas de Notas' : tab === 'gallery' ? '📸 Galeria & Eventos' : tab === 'communication' ? 'Chat' : tab === 'patrimonio' ? 'Património' : 'Definições'}
+                    {tab === 'main' ? 'Início' : tab === 'academic_config' ? '⚙️ Config. Académica' : tab === 'guardian_triggers' ? '🔔 Notificações Encarregados' : tab === 'departments' ? 'Departamentos' : tab === 'recruitment' ? '👨‍🏫 Recrutamento' : tab === 'pedagogical_dashboard' ? 'Painel Pedagógico' : tab === 'teachers' ? 'Professores' : tab === 'students' ? 'Alunos' : tab === 'pautas' ? 'Pautas de Notas' : tab === 'gallery' ? '📸 Galeria & Eventos' : tab === 'communication' ? 'Chat' : tab === 'patrimonio' ? 'Património' : 'Definições'}
                   </button>
                 ))
             )
           )}
         </div>
       </header>
+
+      {activeTab === 'guardian_triggers' && (
+        <GuardianNotificationTriggerConsole
+          schoolId={user?.schoolId || 'demo'}
+          schoolName={user?.name || 'Minha Escola'}
+          students={students}
+          currentUserRole={user?.role || 'admin'}
+        />
+      )}
+
+      {activeTab === 'recruitment' && (
+        <TeacherRecruitmentConsole
+          school={{ id: user?.schoolId || 'demo', name: user?.name || 'Minha Escola' }}
+          currentTeachers={teachers}
+          setTeachers={setTeachers}
+        />
+      )}
 
       {activeTab === 'academic_config' && isSchoolAdmin && (
         <AcademicConfigConsole
@@ -3700,6 +3721,16 @@ const SchoolDashboard: React.FC = () => {
 
       {activeTab === 'main' && (
         <div className="space-y-8">
+          {/* Permission and Role-Specific Statistical Summary */}
+          <RoleBasedStatsSummary
+            user={user}
+            students={students}
+            teachers={teachers}
+            financeRecords={financeRecords}
+            attendance={attendance}
+            departmentId={user?.departmentId}
+          />
+
           <div className="grid md:grid-cols-4 gap-6">
             <StatCard title="Alunos Totais" value={students.length} color="blue" />
             <StatCard title="Professores" value={teachers.length} color="orange" />

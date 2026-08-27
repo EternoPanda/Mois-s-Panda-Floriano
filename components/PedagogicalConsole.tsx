@@ -7,6 +7,7 @@ import {
   Settings, AlertCircle, FileSpreadsheet, Send, MessageSquare, ExternalLink
 } from 'lucide-react';
 import { Teacher, Student } from '../types';
+import { exportStudentAttendanceToCSV } from '../utils/csvExporter';
 
 // Let's import recharts to show elegant charts in the Pedagogical dashboard too!
 import {
@@ -1060,7 +1061,21 @@ export function PedagogicalConsole({
                 <h2 className="text-lg font-black text-gray-900 uppercase tracking-tight">Frequência Escolar & Presenças</h2>
                 <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Controlo Diário de Presenças, Justificações e Atrasos</p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const filteredRecords = attendance.filter(at => attendanceFilter === 'Todas' || at.status === attendanceFilter);
+                    exportStudentAttendanceToCSV(filteredRecords, 'Complexo Escolar Teu Futuro', {
+                      status: attendanceFilter !== 'Todas' ? attendanceFilter : undefined
+                    });
+                  }}
+                  className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black uppercase flex items-center gap-1.5 transition-all shadow-sm"
+                  title="Exportar Lista de Presenças para ficheiro CSV (Excel)"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Exportar CSV ({attendance.filter(at => attendanceFilter === 'Todas' || at.status === attendanceFilter).length})
+                </button>
                 {['Todas', 'Presente', 'Falta', 'Atraso'].map(f => (
                   <button
                     key={f}

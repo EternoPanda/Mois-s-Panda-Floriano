@@ -8,6 +8,8 @@ import { CEOSecurityFingerprintWidget } from '../components/CEOSecurityFingerpri
 import { DatabaseResetSecurityModal } from '../components/DatabaseResetSecurityModal';
 import { DatabaseResetResult } from '../utils/adminDatabaseReset';
 import { getSystemSupportConfig, saveSystemSupportConfig, SystemSupportConfig } from '../utils/supportConfig';
+import { RoleBasedStatsSummary } from '../components/RoleBasedStatsSummary';
+import { OfflineSyncBadge } from '../components/OfflineSyncBadge';
 import { 
   BarChart, 
   Bar, 
@@ -773,9 +775,12 @@ const CEODashboard: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 py-10 bg-[#f8fafc] min-h-screen">
       <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
-        <div>
-          <h1 className="text-4xl font-black text-slate-900 tracking-tight">Painel Global CEO</h1>
-          <p className="text-slate-500 font-medium">Controle Total do Ecossistema Teu Futuro</p>
+        <div className="flex items-center gap-4">
+          <div>
+            <h1 className="text-4xl font-black text-slate-900 tracking-tight">Painel Global CEO</h1>
+            <p className="text-slate-500 font-medium">Controle Total do Ecossistema Teu Futuro</p>
+          </div>
+          <OfflineSyncBadge userId="ceo" />
         </div>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => setActiveTab('directory')} className={`px-6 py-3 rounded-xl font-bold transition-all ${activeTab === 'directory' ? 'bg-slate-900 text-white shadow-lg' : 'bg-white text-slate-400'}`}>Diretório</button>
@@ -837,8 +842,12 @@ const CEODashboard: React.FC = () => {
 
       {activeTab === 'directory' && (
         <div className="space-y-8 mb-10">
-          
-          {/* Reusable MetricCards Grid */}
+          {/* Executive Multi-Tenant Statistical Summary */}
+          <RoleBasedStatsSummary
+            user={{ id: 'ceo', name: 'Direção Executiva Teu Futuro', role: UserRole.CEO, email: 'ceo@teufuturo.ao', schoolId: 'global' }}
+            schools={schools}
+            demoRequests={demoRequests}
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <MetricCard 
               title="Total de Escolas" 
@@ -2104,59 +2113,115 @@ const CEODashboard: React.FC = () => {
             <form onSubmit={handleSaveSupportConfig} className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <label className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                  <span>📞</span> Número de Telefone Principal (Padrão: 975 391 163)
+                  <span>📞</span> Número de Telefone / WhatsApp Oficial
                 </label>
                 <input
                   type="text"
                   required
                   value={supportConfig.phone}
-                  onChange={(e) => setSupportConfig({ ...supportConfig, phone: e.target.value })}
+                  onChange={(e) => setSupportConfig({ ...supportConfig, phone: e.target.value, whatsapp: e.target.value })}
                   className="w-full px-4 py-3.5 bg-slate-800/90 border border-slate-700 rounded-2xl text-xs font-black text-emerald-400 focus:border-blue-500 outline-none"
-                  placeholder="975 391 163"
+                  placeholder="+244 975 391 163"
                 />
                 <p className="text-[10px] text-slate-400 font-medium">
-                  Número principal de contacto direto. Padrão do sistema: <strong>975 391 163</strong>.
+                  Número principal de contacto direto e WhatsApp (+244 975 391 163).
                 </p>
               </div>
 
               <div className="space-y-2">
                 <label className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                  <span>💬</span> WhatsApp Oficial de Atendimento
+                  <span>🕒</span> Disponibilidade Telefónica
                 </label>
                 <input
                   type="text"
                   required
-                  value={supportConfig.whatsapp}
-                  onChange={(e) => setSupportConfig({ ...supportConfig, whatsapp: e.target.value })}
-                  className="w-full px-4 py-3.5 bg-slate-800/90 border border-slate-700 rounded-2xl text-xs font-black text-emerald-400 focus:border-blue-500 outline-none"
-                  placeholder="975 391 163"
+                  value={supportConfig.phoneAvailability}
+                  onChange={(e) => setSupportConfig({ ...supportConfig, phoneAvailability: e.target.value })}
+                  className="w-full px-4 py-3.5 bg-slate-800/90 border border-slate-700 rounded-2xl text-xs font-bold text-white focus:border-blue-500 outline-none"
+                  placeholder="Disponível de Segunda a Sábado, das 8h às 18h"
                 />
               </div>
 
               <div className="space-y-2">
                 <label className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                  <span>✉️</span> Gmail / Email de Suporte
+                  <span>✉️</span> E-mail Oficial de Atendimento
                 </label>
                 <input
                   type="email"
                   required
-                  value={supportConfig.gmail}
-                  onChange={(e) => setSupportConfig({ ...supportConfig, gmail: e.target.value, email: e.target.value })}
+                  value={supportConfig.email}
+                  onChange={(e) => setSupportConfig({ ...supportConfig, email: e.target.value, gmail: e.target.value })}
                   className="w-full px-4 py-3.5 bg-slate-800/90 border border-slate-700 rounded-2xl text-xs font-bold text-sky-300 focus:border-blue-500 outline-none"
-                  placeholder="suporte.mokoescola@gmail.com"
+                  placeholder="contacto@teufuturo.ao"
                 />
               </div>
 
               <div className="space-y-2">
                 <label className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                  <span>🕒</span> Horários e Regras de Atendimento
+                  <span>⏱️</span> Tempo de Resposta de E-mail
                 </label>
                 <input
                   type="text"
-                  value={supportConfig.supportHours}
-                  onChange={(e) => setSupportConfig({ ...supportConfig, supportHours: e.target.value })}
+                  required
+                  value={supportConfig.emailResponseTime}
+                  onChange={(e) => setSupportConfig({ ...supportConfig, emailResponseTime: e.target.value })}
                   className="w-full px-4 py-3.5 bg-slate-800/90 border border-slate-700 rounded-2xl text-xs font-bold text-white focus:border-blue-500 outline-none"
-                  placeholder="Segunda a Sábado: 08h00 - 18h00 (Suporte Técnico 24/7)"
+                  placeholder="Respondemos em até 24 horas úteis"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                  <span>🏢</span> Sede Central (Endereço / Edifício)
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={supportConfig.address}
+                  onChange={(e) => setSupportConfig({ ...supportConfig, address: e.target.value })}
+                  className="w-full px-4 py-3.5 bg-slate-800/90 border border-slate-700 rounded-2xl text-xs font-bold text-white focus:border-blue-500 outline-none"
+                  placeholder="Edifício Panda Floriano, 2º Andar"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                  <span>📍</span> Município / Província
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={supportConfig.municipalityProvince}
+                  onChange={(e) => setSupportConfig({ ...supportConfig, municipalityProvince: e.target.value })}
+                  className="w-full px-4 py-3.5 bg-slate-800/90 border border-slate-700 rounded-2xl text-xs font-bold text-white focus:border-blue-500 outline-none"
+                  placeholder="Viana, Luanda, Angola"
+                />
+              </div>
+
+              <div className="md:col-span-2 space-y-2">
+                <label className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                  <span>📢</span> Título / Chamada de Contacto Oficial
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={supportConfig.partnerHeadline}
+                  onChange={(e) => setSupportConfig({ ...supportConfig, partnerHeadline: e.target.value })}
+                  className="w-full px-4 py-3.5 bg-slate-800/90 border border-slate-700 rounded-2xl text-xs font-bold text-white focus:border-blue-500 outline-none"
+                  placeholder="Estamos prontos para atender a sua escola e tirar as suas dúvidas"
+                />
+              </div>
+
+              <div className="md:col-span-2 space-y-2">
+                <label className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                  <span>📝</span> Texto Institucional de Parceria
+                </label>
+                <textarea
+                  rows={2}
+                  value={supportConfig.partnerSubtext}
+                  onChange={(e) => setSupportConfig({ ...supportConfig, partnerSubtext: e.target.value })}
+                  className="w-full px-4 py-3.5 bg-slate-800/90 border border-slate-700 rounded-2xl text-xs font-medium text-slate-200 focus:border-blue-500 outline-none"
+                  placeholder="Seja um parceiro do ecossistema Teu Futuro e impulsione a captação de novos alunos..."
                 />
               </div>
 
@@ -2165,7 +2230,7 @@ const CEODashboard: React.FC = () => {
                   type="submit"
                   className="px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase tracking-widest rounded-2xl shadow-xl transition cursor-pointer flex items-center gap-2"
                 >
-                  <span>💾</span> Salvar Informações de Contacto & Gmail
+                  <span>💾</span> Salvar Informações de Contacto Oficial & Sede
                 </button>
               </div>
             </form>
@@ -2327,95 +2392,236 @@ const CEODashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* CARD DE CONFIGURAÇÃO DE CONTACTO DE SUPORTE & GMAIL (ADM DO SISTEMA) */}
+          {/* CARD DE CONFIGURAÇÃO DE CONTACTO DE SUPORTE, LOCALIZAÇÃO & REDES SOCIAIS (ADM DO SISTEMA) */}
           <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-[2.5rem] border border-slate-800 shadow-2xl p-8 text-white space-y-6">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-800 pb-4">
               <div>
                 <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-500/20 text-blue-300 border border-blue-500/30 rounded-full text-[10px] font-black uppercase tracking-wider mb-2">
-                  📞 Contactos de Suporte do ADM do Sistema
+                  🏢 Contactos & Redes Sociais do Sistema
                 </div>
-                <h3 className="text-xl font-black tracking-tight text-white">
-                  Alteração de Informações de Contacto & Gmail de Suporte
+                <h3 className="text-xl font-black tracking-tight text-white flex items-center gap-2">
+                  <span>📍</span> Configurações de Contacto, Localização & Redes Sociais
                 </h3>
                 <p className="text-xs text-slate-300 font-medium mt-1">
-                  Configure o número de telefone oficial de suporte, WhatsApp e conta Gmail exibidos para alunos, encarregados, professores e colégios.
+                  Configure a sede física, contactos telefónicos, WhatsApp, Gmail oficial e links de redes sociais (Facebook, Instagram, LinkedIn, YouTube) visíveis no ecossistema.
                 </p>
               </div>
               {supportSavedMsg && (
                 <span className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-4 py-2 rounded-xl text-xs font-bold animate-pulse">
-                  ✓ Contactos do Suporte Atualizados com Sucesso!
+                  ✓ Contactos & Redes Sociais Salvos com Sucesso!
                 </span>
               )}
             </div>
 
-            <form onSubmit={handleSaveSupportConfig} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <label className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                  <span>📞</span> Número de Telefone Principal
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={supportConfig.phone}
-                  onChange={(e) => setSupportConfig({ ...supportConfig, phone: e.target.value })}
-                  className="w-full px-4 py-3.5 bg-slate-800/90 border border-slate-700 rounded-2xl text-xs font-black text-emerald-400 focus:border-blue-500 outline-none"
-                  placeholder="Ex: 975 391 163"
-                />
-                <p className="text-[10px] text-slate-400 font-medium">
-                  Número principal configurado pelo Administrador do Sistema (Padrão: 975 391 163).
-                </p>
+            <form onSubmit={handleSaveSupportConfig} className="space-y-6">
+              
+              {/* BLOCO 1: LOCALIZAÇÃO & SEDE */}
+              <div className="bg-slate-950/60 p-5 rounded-2xl border border-slate-800 space-y-4">
+                <h4 className="text-xs font-black uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+                  <span>📍</span> Localização & Sede Central
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-black uppercase tracking-wider text-slate-300">
+                      Endereço / Edifício da Sede
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={supportConfig.address}
+                      onChange={(e) => setSupportConfig({ ...supportConfig, address: e.target.value })}
+                      className="w-full px-4 py-3 bg-slate-800/90 border border-slate-700 rounded-xl text-xs font-bold text-white focus:border-blue-500 outline-none"
+                      placeholder="Ex: Edifício Panda Floriano, 2º Andar"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-black uppercase tracking-wider text-slate-300">
+                      Município, Província & País
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={supportConfig.municipalityProvince}
+                      onChange={(e) => setSupportConfig({ ...supportConfig, municipalityProvince: e.target.value })}
+                      className="w-full px-4 py-3 bg-slate-800/90 border border-slate-700 rounded-xl text-xs font-bold text-white focus:border-blue-500 outline-none"
+                      placeholder="Ex: Viana, Luanda, Angola"
+                    />
+                  </div>
+                </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                  <span>💬</span> WhatsApp Oficial de Atendimento
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={supportConfig.whatsapp}
-                  onChange={(e) => setSupportConfig({ ...supportConfig, whatsapp: e.target.value })}
-                  className="w-full px-4 py-3.5 bg-slate-800/90 border border-slate-700 rounded-2xl text-xs font-black text-emerald-400 focus:border-blue-500 outline-none"
-                  placeholder="Ex: 975 391 163"
-                />
+              {/* BLOCO 2: TELEFONE, WHATSAPP & GMAIL */}
+              <div className="bg-slate-950/60 p-5 rounded-2xl border border-slate-800 space-y-4">
+                <h4 className="text-xs font-black uppercase tracking-wider text-blue-400 flex items-center gap-2">
+                  <span>📞</span> Telefone, WhatsApp & E-mail / Gmail Oficial
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-black uppercase tracking-wider text-slate-300">
+                      Número de Telefone Principal
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={supportConfig.phone}
+                      onChange={(e) => setSupportConfig({ ...supportConfig, phone: e.target.value })}
+                      className="w-full px-4 py-3 bg-slate-800/90 border border-slate-700 rounded-xl text-xs font-black text-emerald-400 focus:border-blue-500 outline-none"
+                      placeholder="Ex: +244 975 391 163"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-black uppercase tracking-wider text-slate-300">
+                      WhatsApp Oficial de Atendimento
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={supportConfig.whatsapp}
+                      onChange={(e) => setSupportConfig({ ...supportConfig, whatsapp: e.target.value })}
+                      className="w-full px-4 py-3 bg-slate-800/90 border border-slate-700 rounded-xl text-xs font-black text-emerald-400 focus:border-blue-500 outline-none"
+                      placeholder="Ex: +244 975 391 163"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-black uppercase tracking-wider text-slate-300">
+                      Gmail Oficial de Suporte Técnico
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={supportConfig.gmail}
+                      onChange={(e) => setSupportConfig({ ...supportConfig, gmail: e.target.value, email: e.target.value })}
+                      className="w-full px-4 py-3 bg-slate-800/90 border border-slate-700 rounded-xl text-xs font-bold text-sky-300 focus:border-blue-500 outline-none"
+                      placeholder="Ex: contacto@teufuturo.ao"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-black uppercase tracking-wider text-slate-300">
+                      Horário de Atendimento
+                    </label>
+                    <input
+                      type="text"
+                      value={supportConfig.supportHours}
+                      onChange={(e) => setSupportConfig({ ...supportConfig, supportHours: e.target.value })}
+                      className="w-full px-4 py-3 bg-slate-800/90 border border-slate-700 rounded-xl text-xs font-bold text-white focus:border-blue-500 outline-none"
+                      placeholder="Ex: Segunda a Sábado: 08h00 - 18h00"
+                    />
+                  </div>
+                </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                  <span>✉️</span> Gmail / Email de Suporte do Sistema
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={supportConfig.gmail}
-                  onChange={(e) => setSupportConfig({ ...supportConfig, gmail: e.target.value, email: e.target.value })}
-                  className="w-full px-4 py-3.5 bg-slate-800/90 border border-slate-700 rounded-2xl text-xs font-bold text-sky-300 focus:border-blue-500 outline-none"
-                  placeholder="Ex: suporte.mokoescola@gmail.com"
-                />
-                <p className="text-[10px] text-slate-400 font-medium">
-                  Conta Gmail/Email oficial do Suporte Técnico do ecossistema.
-                </p>
+              {/* BLOCO 3: FACEBOOK & OUTRAS REDES SOCIAIS */}
+              <div className="bg-slate-950/60 p-5 rounded-2xl border border-slate-800 space-y-4">
+                <h4 className="text-xs font-black uppercase tracking-wider text-indigo-400 flex items-center gap-2">
+                  <span>🌐</span> Facebook & Outras Redes Sociais
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  
+                  {/* FACEBOOK */}
+                  <div className="bg-slate-900/90 p-4 rounded-xl border border-blue-500/30 space-y-2">
+                    <label className="text-[11px] font-black uppercase tracking-wider text-blue-400 flex items-center gap-1.5">
+                      <span>🔵</span> Facebook (Nome de Exibição)
+                    </label>
+                    <input
+                      type="text"
+                      value={supportConfig.facebookName || 'Facebook'}
+                      onChange={(e) => setSupportConfig({ ...supportConfig, facebookName: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-xs font-bold text-white focus:border-blue-500 outline-none"
+                      placeholder="Ex: Facebook"
+                    />
+                    <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block pt-1">
+                      Link da Página do Facebook
+                    </label>
+                    <input
+                      type="url"
+                      value={supportConfig.facebookUrl}
+                      onChange={(e) => setSupportConfig({ ...supportConfig, facebookUrl: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-xs font-mono text-blue-300 focus:border-blue-500 outline-none"
+                      placeholder="https://www.facebook.com/profile.php?id=..."
+                    />
+                    <p className="text-[10px] text-slate-400">
+                      O público visualiza o ícone e apenas a palavra "Facebook" clicável.
+                    </p>
+                  </div>
+
+                  {/* INSTAGRAM */}
+                  <div className="bg-slate-900/90 p-4 rounded-xl border border-pink-500/30 space-y-2">
+                    <label className="text-[11px] font-black uppercase tracking-wider text-pink-400 flex items-center gap-1.5">
+                      <span>📸</span> Instagram (Nome de Exibição)
+                    </label>
+                    <input
+                      type="text"
+                      value={supportConfig.instagramName || 'Instagram'}
+                      onChange={(e) => setSupportConfig({ ...supportConfig, instagramName: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-xs font-bold text-white focus:border-pink-500 outline-none"
+                      placeholder="Ex: Instagram"
+                    />
+                    <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block pt-1">
+                      Link do Instagram
+                    </label>
+                    <input
+                      type="url"
+                      value={supportConfig.instagramUrl || ''}
+                      onChange={(e) => setSupportConfig({ ...supportConfig, instagramUrl: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-xs font-mono text-pink-300 focus:border-pink-500 outline-none"
+                      placeholder="https://www.instagram.com/..."
+                    />
+                  </div>
+
+                  {/* LINKEDIN */}
+                  <div className="bg-slate-900/90 p-4 rounded-xl border border-slate-700 space-y-2">
+                    <label className="text-[11px] font-black uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+                      <span>💼</span> LinkedIn (Nome & Link)
+                    </label>
+                    <input
+                      type="text"
+                      value={supportConfig.linkedinName || 'LinkedIn'}
+                      onChange={(e) => setSupportConfig({ ...supportConfig, linkedinName: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-xs font-bold text-white focus:border-sky-500 outline-none"
+                      placeholder="Ex: LinkedIn"
+                    />
+                    <input
+                      type="url"
+                      value={supportConfig.linkedinUrl || ''}
+                      onChange={(e) => setSupportConfig({ ...supportConfig, linkedinUrl: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-xs font-mono text-sky-300 focus:border-sky-500 outline-none"
+                      placeholder="https://www.linkedin.com/company/..."
+                    />
+                  </div>
+
+                  {/* YOUTUBE */}
+                  <div className="bg-slate-900/90 p-4 rounded-xl border border-slate-700 space-y-2">
+                    <label className="text-[11px] font-black uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
+                      <span>▶️</span> YouTube (Nome & Link)
+                    </label>
+                    <input
+                      type="text"
+                      value={supportConfig.youtubeName || 'YouTube'}
+                      onChange={(e) => setSupportConfig({ ...supportConfig, youtubeName: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-xs font-bold text-white focus:border-rose-500 outline-none"
+                      placeholder="Ex: YouTube"
+                    />
+                    <input
+                      type="url"
+                      value={supportConfig.youtubeUrl || ''}
+                      onChange={(e) => setSupportConfig({ ...supportConfig, youtubeUrl: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-xs font-mono text-rose-300 focus:border-rose-500 outline-none"
+                      placeholder="https://www.youtube.com/@..."
+                    />
+                  </div>
+
+                </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                  <span>🕒</span> Horário & Regras de Atendimento
-                </label>
-                <input
-                  type="text"
-                  value={supportConfig.supportHours}
-                  onChange={(e) => setSupportConfig({ ...supportConfig, supportHours: e.target.value })}
-                  className="w-full px-4 py-3.5 bg-slate-800/90 border border-slate-700 rounded-2xl text-xs font-bold text-white focus:border-blue-500 outline-none"
-                  placeholder="Ex: Segunda a Sábado: 08h00 - 18h00"
-                />
-              </div>
-
-              <div className="md:col-span-2 flex justify-end pt-2">
+              <div className="flex justify-end pt-2">
                 <button
                   type="submit"
-                  className="px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase tracking-widest rounded-2xl shadow-xl transition cursor-pointer flex items-center gap-2"
+                  className="px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase tracking-widest rounded-2xl shadow-xl transition cursor-pointer flex items-center gap-2 hover:scale-[1.02] active:scale-95"
                 >
-                  <span>💾</span> Salvar Informações de Contacto & Gmail
+                  <span>💾</span> Salvar Contactos, Localização & Redes Sociais
                 </button>
               </div>
             </form>

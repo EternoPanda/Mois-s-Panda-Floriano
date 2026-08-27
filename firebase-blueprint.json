@@ -226,6 +226,81 @@
         "updatedAt": { "type": "string" }
       },
       "required": ["id", "schoolId", "enabled", "frequency"]
+    },
+    "TeacherCandidate": {
+      "title": "TeacherCandidate",
+      "description": "Candidate application for teacher talent pool",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "protocolNumber": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "province": { "type": "string" },
+        "academicDegree": { "type": "string" },
+        "subjects": { "type": "array" },
+        "experienceYears": { "type": "number" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "fullName", "email", "whatsapp"]
+    },
+    "Attendance": {
+      "title": "Attendance",
+      "description": "Student attendance and absence records",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "date": { "type": "string" },
+        "status": { "type": "string" },
+        "grade": { "type": "string" },
+        "level": { "type": "string" },
+        "justified": { "type": "boolean" },
+        "justificationReason": { "type": "string" }
+      },
+      "required": ["id", "studentName", "date", "status"]
+    },
+    "GuardianNotification": {
+      "title": "GuardianNotification",
+      "description": "Automated event and payment notification delivered to guardians",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "guardianId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "type": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "triggerType": { "type": "string" },
+        "status": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "schoolId", "title", "message", "type"]
+    },
+    "NotificationTrigger": {
+      "title": "NotificationTrigger",
+      "description": "Automation rule and execution history for guardian event and payment notifications",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "schoolId": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "targetAudience": { "type": "string" },
+        "condition": { "type": "string" },
+        "template": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "lastTriggeredAt": { "type": "string" },
+        "dispatchedCount": { "type": "number" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "schoolId", "name", "category"]
     }
   },
   "firestore": {
@@ -253,6 +328,18 @@
       "schema": "Payment",
       "description": "School financial records subcollection"
     },
+    "schools/{schoolId}/attendance/{attendanceId}": {
+      "schema": "Attendance",
+      "description": "School student attendance records subcollection"
+    },
+    "schools/{schoolId}/guardian_notifications/{notificationId}": {
+      "schema": "GuardianNotification",
+      "description": "Automated and manual notifications dispatched to guardians"
+    },
+    "schools/{schoolId}/notification_triggers/{triggerId}": {
+      "schema": "NotificationTrigger",
+      "description": "Automated Firestore notification trigger rules and executions"
+    },
     "schools/{schoolId}/firestore_backups/{backupId}": {
       "schema": "FirestoreBackup",
       "description": "School automated and manual Firestore database backup snapshots"
@@ -260,6 +347,10 @@
     "schools/{schoolId}/backup_schedules/{scheduleId}": {
       "schema": "BackupSchedule",
       "description": "School automated backup schedule configuration"
+    },
+    "teacher_candidates/{candidateId}": {
+      "schema": "TeacherCandidate",
+      "description": "Teacher candidates registered in the Talent Pool"
     },
     "conversations/{conversationId}": {
       "schema": "Conversation",

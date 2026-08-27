@@ -9,11 +9,13 @@ const TermsOfService: React.FC = () => {
       {/* HEADER BAR */}
       <header className="bg-slate-900 text-white sticky top-0 z-50 border-b border-slate-800 shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 text-white font-black text-lg tracking-tight hover:opacity-90 transition">
-            <div className="bg-green-600 p-2 rounded-lg">
-              <FileText className="w-5 h-5 text-white" />
-            </div>
-            <span>Teu Futuro</span>
+          <Link to="/" className="flex items-center gap-2 hover:opacity-90 transition">
+            <img 
+              src="/logo.png" 
+              alt="Teu Futuro" 
+              className="h-10 w-auto object-contain"
+              referrerPolicy="no-referrer"
+            />
           </Link>
 
           <Link

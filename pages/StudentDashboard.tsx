@@ -12,12 +12,22 @@ import {
 } from 'lucide-react';
 import { AlertNotificationsPanel } from '../components/AlertNotificationsPanel';
 import { SchoolGalleryConsole } from '../components/SchoolGalleryConsole';
+import { RoleBasedStatsSummary } from '../components/RoleBasedStatsSummary';
+import { OfflineSyncBadge } from '../components/OfflineSyncBadge';
+import { DocumentCameraScannerModal } from '../components/DocumentCameraScannerModal';
+import { DocumentCameraScanner } from '../components/DocumentCameraScanner';
+import { offlineStorage, OfflineSubmission } from '../utils/offlineStorage';
 import { InputGroup } from './TeacherDashboard';
 
 const StudentDashboard: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [studentData, setStudentData] = useState<Student | null>(null);
   const [activeTab, setActiveTab] = useState<string>('dashboard');
+
+  // Scanner modal state
+  const [isScannerOpen, setIsScannerOpen] = useState<boolean>(false);
+  const [scannerCategory, setScannerCategory] = useState<any>('trabalho_prova');
+  const [scannedAttachments, setScannedAttachments] = useState<string[]>([]);
 
   // Shared Database from localStorage
   const [teachers, setTeachers] = useState<Teacher[]>([]);
@@ -35,7 +45,23 @@ const StudentDashboard: React.FC = () => {
   const [enrollmentStatus, setEnrollmentStatus] = useState<string>('Confirmada');
   const [newPassword, setNewPassword] = useState<string>('');
 
+  // Offline Activity Submission State
+  const [selectedTaskForSubmission, setSelectedTaskForSubmission] = useState<any | null>(null);
+  const [submissionText, setSubmissionText] = useState<string>('');
+  const [attachmentName, setAttachmentName] = useState<string>('');
+  const [offlineSubmissions, setOfflineSubmissions] = useState<OfflineSubmission[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
   const schoolId = user?.schoolId || 'demo';
+
+  const loadOfflineSubmissionsList = async (sId: string, stId: string) => {
+    try {
+      const subs = await offlineStorage.getOfflineSubmissions(sId, stId);
+      setOfflineSubmissions(subs);
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   useEffect(() => {
     const loadData = () => {
@@ -44,7 +70,8 @@ const StudentDashboard: React.FC = () => {
         const parsedUser = JSON.parse(savedUser) as User;
         setUser(parsedUser);
         const sId = parsedUser.schoolId || 'demo';
-        const stId = parsedUser.studentId || 's-1';
+        const stId = parsedUser.studentId || parsedUser.id || 's-1';
+        loadOfflineSubmissionsList(sId, stId);
 
         // Load Student Details
         const allStudents: Student[] = JSON.parse(localStorage.getItem(`tf_students_${sId}`) || '[]');
@@ -179,6 +206,60 @@ const StudentDashboard: React.FC = () => {
     alert('Sua palavra-passe foi atualizada com sucesso!');
   };
 
+  const handleSubmitTaskActivity = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedTaskForSubmission || !submissionText.trim() || !studentData) return;
+    setIsSubmitting(true);
+
+    try {
+      const submission: OfflineSubmission = {
+        id: `sub-${Date.now()}-${studentData.id}`,
+        activityId: selectedTaskForSubmission.id,
+        activityTitle: selectedTaskForSubmission.title,
+        activityType: selectedTaskForSubmission.type || 'Trabalho',
+        userId: studentData.id,
+        userName: studentData.name,
+        schoolId: schoolId,
+        classId: studentData.grade,
+        subjectName: selectedTaskForSubmission.subjectName || selectedSubject || 'Geral',
+        submittedAt: new Date().toISOString(),
+        content: submissionText,
+        attachmentUrl: attachmentName ? `offline://${attachmentName}` : undefined,
+        syncStatus: navigator.onLine ? 'synced' : 'pending'
+      };
+
+      // Store in offline storage
+      await offlineStorage.saveOfflineSubmission(submission);
+
+      // Enqueue sync action
+      await offlineStorage.enqueueAction({
+        type: 'SUBMIT_ACTIVITY',
+        schoolId: schoolId,
+        userId: studentData.id,
+        userName: studentData.name,
+        userRole: UserRole.STUDENT,
+        title: `Submissão: ${selectedTaskForSubmission.title}`,
+        data: submission
+      });
+
+      // Reload offline submissions
+      await loadOfflineSubmissionsList(schoolId, studentData.id);
+
+      setSelectedTaskForSubmission(null);
+      setSubmissionText('');
+      setAttachmentName('');
+      alert(navigator.onLine 
+        ? 'Trabalho submetido com sucesso para avaliação do professor!' 
+        : 'Trabalho gravado offline no seu dispositivo com sucesso! Será sincronizado automaticamente assim que voltar a ter ligação à internet.'
+      );
+    } catch (err) {
+      console.error(err);
+      alert('Erro ao submeter tarefa offline.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   if (!studentData) return <div className="p-10 text-center font-bold text-gray-500">A carregar portal do estudante...</div>;
 
   return (
@@ -203,6 +284,7 @@ const StudentDashboard: React.FC = () => {
           </div>
         </div>
         <div className="flex items-center gap-3">
+          <OfflineSyncBadge schoolId={schoolId} userId={studentData?.id} />
           <span className="bg-green-50 text-green-700 px-4 py-2 rounded-2xl text-[10px] font-black uppercase border border-green-100 hidden sm:inline-block">
             Matrícula Activa
           </span>
@@ -224,6 +306,7 @@ const StudentDashboard: React.FC = () => {
             { id: 'frequencia', label: 'Minha Frequência', icon: UserCheck },
             { id: 'biblioteca', label: 'Biblioteca', icon: BookOpen },
             { id: 'noticias', label: 'Mural de Notícias', icon: Newspaper },
+            { id: 'scanner', label: 'Scanner de Documentos', icon: Camera },
             { id: 'galeria', label: 'Galeria de Eventos', icon: Camera },
             { id: 'pagamentos', label: 'Pagamentos', icon: DollarSign },
             { id: 'historico', label: 'Histórico Escolar', icon: BookMarked },
@@ -257,6 +340,29 @@ const StudentDashboard: React.FC = () => {
           <AlertNotificationsPanel user={user} studentData={studentData} embedded={true} />
         )}
 
+        {/* ==================== SCANNER DE DOCUMENTOS & COMPROVATIVOS ==================== */}
+        {activeTab === 'scanner' && (
+          <div className="space-y-6">
+            <DocumentCameraScanner
+              schoolId={schoolId}
+              currentUser={{
+                id: studentData.id,
+                name: studentData.name,
+                role: UserRole.STUDENT,
+              }}
+              initialCategory="trabalho_prova"
+              targetStudent={{
+                id: studentData.id,
+                name: studentData.name,
+                grade: studentData.grade,
+              }}
+              onDocumentSaved={(doc) => {
+                alert(`Documento "${doc.title}" digitalizado com sucesso!`);
+              }}
+            />
+          </div>
+        )}
+
         {/* ==================== GALERIA DE EVENTOS & ATIVIDADES ==================== */}
         {activeTab === 'galeria' && (
           <SchoolGalleryConsole
@@ -269,6 +375,21 @@ const StudentDashboard: React.FC = () => {
         {/* ==================== 1. DASHBOARD ==================== */}
         {activeTab === 'dashboard' && (
           <div className="space-y-8">
+            <RoleBasedStatsSummary
+              user={{
+                id: studentData.id,
+                name: studentData.name,
+                email: studentData.email,
+                role: UserRole.STUDENT,
+                schoolId: schoolId
+              }}
+              students={[studentData]}
+              tasks={tasks}
+              evaluations={evaluations}
+              grades={myGrades}
+              attendance={myAttendance}
+            />
+
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
               <div className="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm flex items-center justify-between">
                 <div>
@@ -519,37 +640,268 @@ const StudentDashboard: React.FC = () => {
 
         {/* ==================== 6. AGENDA ESCOLAR ==================== */}
         {activeTab === 'agenda' && (
-          <div className="bg-white p-6 md:p-8 rounded-[2.5rem] border border-gray-100 shadow-sm space-y-6">
-            <div className="border-b pb-4">
-              <h3 className="text-sm font-black text-gray-900 uppercase">Calendário Académico e Provas</h3>
-              <p className="text-[10px] text-gray-400 font-bold uppercase">Entregas de tarefas, trabalhos e cronogramas de exames</p>
+          <div className="space-y-6">
+            <div className="bg-white p-6 md:p-8 rounded-[2.5rem] border border-gray-100 shadow-sm space-y-6">
+              <div className="border-b pb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                  <h3 className="text-sm font-black text-gray-900 uppercase">Calendário Académico, Tarefas & Provas</h3>
+                  <p className="text-[10px] text-gray-400 font-bold uppercase">Entregas de tarefas, trabalhos (com envio offline) e cronogramas de exames</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[9px] font-bold text-gray-400 bg-gray-50 px-3 py-1.5 rounded-xl border border-gray-100">
+                    Sincronização Offline Ativa ⚡
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <h4 className="text-xs font-black text-indigo-600 uppercase border-b pb-1 flex items-center justify-between">
+                    <span>📚 Trabalhos & Tarefas Pendentes</span>
+                    <span className="text-[9px] font-bold text-gray-400">Turma: {studentData.grade}</span>
+                  </h4>
+                  {tasks.filter(t => t.classId === studentData.grade).length === 0 ? (
+                    <div className="p-8 text-center bg-gray-50 rounded-2xl border border-gray-100 text-xs font-bold text-gray-400">
+                      Nenhuma tarefa pendente para esta turma no momento.
+                    </div>
+                  ) : (
+                    tasks.filter(t => t.classId === studentData.grade).map((t, idx) => {
+                      const existingSub = offlineSubmissions.find(s => s.activityId === t.id);
+                      return (
+                        <div key={idx} className="p-5 bg-gray-50 rounded-2xl border border-gray-100 flex flex-col justify-between gap-3">
+                          <div className="flex justify-between items-start">
+                            <div>
+                              <span className="bg-amber-100 text-amber-700 px-2.5 py-0.5 rounded-full text-[8px] font-black uppercase">{t.type || 'Trabalho'}</span>
+                              <h5 className="font-black text-gray-900 text-xs mt-1.5">{t.title}</h5>
+                              <p className="text-[9px] text-gray-400 font-bold mt-0.5">Entrega: {t.dueDate} • Valor: {t.points} Pontos</p>
+                              {t.desc && <p className="text-[11px] text-gray-600 font-normal mt-2 line-clamp-2">{t.desc}</p>}
+                            </div>
+                            {existingSub && (
+                              <span className={`px-2.5 py-1 rounded-full text-[8px] font-black uppercase ${
+                                existingSub.syncStatus === 'synced' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+                              }`}>
+                                {existingSub.syncStatus === 'synced' ? '✓ Entregue' : '⚡ Offline'}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex items-center justify-between pt-2 border-t border-gray-200/50">
+                            <span className="text-[9px] font-bold text-gray-400">
+                              {t.subjectName || 'Disciplina Geral'}
+                            </span>
+                            <button 
+                              onClick={() => {
+                                setSelectedTaskForSubmission(t);
+                                if (existingSub) {
+                                  setSubmissionText(existingSub.content || '');
+                                } else {
+                                  setSubmissionText('');
+                                }
+                              }} 
+                              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition shadow-sm"
+                            >
+                              {existingSub ? 'Editar Resposta' : 'Submeter Trabalho 📝'}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                <div className="space-y-4">
+                  <h4 className="text-xs font-black text-indigo-600 uppercase border-b pb-1">📅 Datas das Próximas Avaliações</h4>
+                  {evaluations.filter(e => e.classId === studentData.grade).length === 0 ? (
+                    <div className="p-8 text-center bg-gray-50 rounded-2xl border border-gray-100 text-xs font-bold text-gray-400">
+                      Nenhuma prova agendada para esta turma.
+                    </div>
+                  ) : (
+                    evaluations.filter(e => e.classId === studentData.grade).map((e, idx) => (
+                      <div key={idx} className="p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                        <span className="bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full text-[8px] font-black uppercase">{e.type}</span>
+                        <h5 className="font-black text-gray-900 text-xs mt-1">{e.title}</h5>
+                        <p className="text-[9px] text-gray-400 font-bold mt-0.5">Data da Prova: {e.date} • Cotação: {e.points} Valores</p>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="space-y-4">
-                <h4 className="text-xs font-black text-indigo-600 uppercase border-b pb-1">📚 Trabalhos & Tarefas Pendentes</h4>
-                {tasks.filter(t => t.classId === studentData.grade).map((t, idx) => (
-                  <div key={idx} className="p-4 bg-gray-50 rounded-2xl border border-gray-100 flex justify-between items-center">
-                    <div>
-                      <span className="bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full text-[8px] font-black uppercase">{t.type}</span>
-                      <h5 className="font-black text-gray-900 text-xs mt-1">{t.title}</h5>
-                      <p className="text-[9px] text-gray-400 font-bold">Entrega: {t.dueDate} • Valor: {t.points} Pontos</p>
-                    </div>
-                    <button onClick={() => alert('Envio de tarefas via portal habilitado!')} className="px-3 py-1 bg-indigo-600 text-white rounded-lg text-[9px] font-black uppercase">Enviar</button>
-                  </div>
-                ))}
+            {/* Offline Submissions Management Card */}
+            <div className="bg-white p-6 md:p-8 rounded-[2.5rem] border border-gray-100 shadow-sm space-y-4">
+              <div className="flex justify-between items-center border-b pb-3">
+                <div>
+                  <h4 className="text-xs font-black text-gray-900 uppercase">Minhas Submissões de Trabalhos & Atividades (Offline / Online)</h4>
+                  <p className="text-[10px] text-gray-400 font-bold">Acompanhe as respostas enviadas e o estado de sincronização com os servidores da escola</p>
+                </div>
+                <button 
+                  onClick={() => loadOfflineSubmissionsList(schoolId, studentData.id)}
+                  className="text-[10px] font-black uppercase text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-xl"
+                >
+                  Actualizar Lista
+                </button>
               </div>
 
-              <div className="space-y-4">
-                <h4 className="text-xs font-black text-indigo-600 uppercase border-b pb-1">📅 Datas das Próximas Avaliações</h4>
-                {evaluations.filter(e => e.classId === studentData.grade).map((e, idx) => (
-                  <div key={idx} className="p-4 bg-gray-50 rounded-2xl border border-gray-100">
-                    <span className="bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full text-[8px] font-black uppercase">{e.type}</span>
-                    <h5 className="font-black text-gray-900 text-xs mt-1">{e.title}</h5>
-                    <p className="text-[9px] text-gray-400 font-bold">Data da Prova: {e.date} • Cotação: {e.points} Valores</p>
-                  </div>
-                ))}
+              {offlineSubmissions.length === 0 ? (
+                <div className="p-6 text-center text-xs font-bold text-gray-400 bg-gray-50 rounded-2xl">
+                  Ainda não submeteu nenhum trabalho através do portal.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {offlineSubmissions.map((sub, sIdx) => (
+                    <div key={sIdx} className="p-4 bg-gray-50 rounded-2xl border border-gray-100 flex flex-col md:flex-row justify-between md:items-center gap-3">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-black text-gray-900">{sub.activityTitle}</span>
+                          <span className={`px-2 py-0.5 rounded-md text-[8px] font-black uppercase ${
+                            sub.syncStatus === 'synced' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+                          }`}>
+                            {sub.syncStatus === 'synced' ? 'Sincronizado' : 'Gravado Localmente (Offline)'}
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-gray-400 font-bold mt-1">
+                          Disciplina: {sub.subjectName} • Data de Envio: {new Date(sub.submittedAt).toLocaleString()}
+                        </p>
+                        {sub.attachmentUrl && (
+                          <p className="text-[9px] text-indigo-600 font-bold mt-1">
+                            Anexo: {sub.attachmentUrl.replace('offline://', '')}
+                          </p>
+                        )}
+                      </div>
+                      <div className="text-right">
+                        <button
+                          onClick={() => alert(`Conteúdo submetido:\n\n${sub.content}`)}
+                          className="px-3 py-1.5 bg-white border border-gray-200 hover:bg-gray-100 text-gray-700 rounded-xl text-[9px] font-black uppercase"
+                        >
+                          Ver Resposta
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Modal for Task / Activity Offline Submission */}
+        {selectedTaskForSubmission && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+            <div className="bg-white rounded-[2.5rem] max-w-xl w-full p-6 md:p-8 shadow-2xl border border-gray-100 animate-in fade-in zoom-in duration-200">
+              <div className="flex justify-between items-start border-b pb-4 mb-6">
+                <div>
+                  <span className="bg-indigo-50 text-indigo-600 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-wider">
+                    {selectedTaskForSubmission.type || 'Trabalho Académico'}
+                  </span>
+                  <h3 className="text-lg font-black text-gray-900 mt-2">
+                    {selectedTaskForSubmission.title}
+                  </h3>
+                  <p className="text-[10px] text-gray-400 font-bold uppercase mt-0.5">
+                    Prazo: {selectedTaskForSubmission.dueDate} • Valor: {selectedTaskForSubmission.points} Pontos
+                  </p>
+                </div>
+                <button 
+                  onClick={() => setSelectedTaskForSubmission(null)}
+                  className="text-gray-400 hover:text-gray-700 p-2 rounded-xl"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
+
+              {selectedTaskForSubmission.desc && (
+                <div className="mb-6 p-4 bg-indigo-50/50 rounded-2xl border border-indigo-100/50 text-xs text-gray-700 font-medium leading-relaxed">
+                  <p className="text-[9px] font-black uppercase text-indigo-700 tracking-wider mb-1">Instruções do Professor:</p>
+                  {selectedTaskForSubmission.desc}
+                </div>
+              )}
+
+              <form onSubmit={handleSubmitTaskActivity} className="space-y-4">
+                <div className="space-y-1 text-left">
+                  <label className="text-[10px] font-black uppercase text-gray-400 tracking-wider">
+                    Sua Resposta / Resolução do Trabalho
+                  </label>
+                  <textarea 
+                    value={submissionText}
+                    onChange={e => setSubmissionText(e.target.value)}
+                    required
+                    placeholder="Escreva aqui detalhadamente a sua resposta, cálculos ou desenvolvimento do trabalho..."
+                    rows={5}
+                    className="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none text-xs font-medium text-gray-800 focus:border-indigo-500 transition-all resize-none"
+                  />
+                </div>
+
+                <div className="space-y-2 text-left">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[10px] font-black uppercase text-gray-400 tracking-wider">
+                      Anexo / Folha de Resposta
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setScannerCategory('trabalho_prova');
+                        setIsScannerOpen(true);
+                      }}
+                      className="text-[10px] font-black uppercase text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1 rounded-xl transition flex items-center gap-1.5"
+                    >
+                      <Camera className="w-3.5 h-3.5" /> Digitalizar Caderno com a Câmera 📸
+                    </button>
+                  </div>
+
+                  <input 
+                    type="text"
+                    value={attachmentName}
+                    onChange={e => setAttachmentName(e.target.value)}
+                    placeholder="Ex: Trabalho_Informatica_Moises.pdf ou anexo digitalizado"
+                    className="w-full p-3 bg-gray-50 border border-gray-200 rounded-2xl outline-none text-xs font-bold text-gray-700 focus:border-indigo-500 transition-all"
+                  />
+
+                  {scannedAttachments.length > 0 && (
+                    <div className="p-3 bg-emerald-50 rounded-2xl border border-emerald-100 flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-emerald-800 text-[10px] font-bold">
+                        <CheckCircle className="w-4 h-4 text-emerald-600" />
+                        <span>{scannedAttachments.length} página(s) digitalizada(s) pronta(s) para submissão</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setScannedAttachments([]);
+                          setAttachmentName('');
+                        }}
+                        className="text-[9px] font-black uppercase text-rose-600 hover:underline"
+                      >
+                        Remover
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-3 bg-amber-50 rounded-2xl border border-amber-100 text-[10px] text-amber-800 font-bold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
+                  <span>
+                    {navigator.onLine 
+                      ? 'Ligação online ativa. O envio será imediatamente sincronizado com o professor.'
+                      : 'Modo Offline: o trabalho ficará guardado com segurança no seu dispositivo e será sincronizado quando voltar a ter internet.'}
+                  </span>
+                </div>
+
+                <div className="flex gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTaskForSubmission(null)}
+                    className="flex-1 py-3.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-black rounded-2xl text-xs uppercase tracking-wider transition"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting || !submissionText.trim()}
+                    className="flex-1 py-3.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-black rounded-2xl text-xs uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2"
+                  >
+                    {isSubmitting ? 'A submeter...' : 'Submeter Trabalho 🚀'}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         )}
@@ -745,6 +1097,33 @@ const StudentDashboard: React.FC = () => {
         )}
 
       </div>
+
+      {/* Global Document Camera Scanner Modal for Student */}
+      {isScannerOpen && studentData && (
+        <DocumentCameraScannerModal
+          isOpen={isScannerOpen}
+          schoolId={schoolId}
+          currentUser={{
+            id: studentData.id,
+            name: studentData.name,
+            role: UserRole.STUDENT,
+          }}
+          initialCategory={scannerCategory}
+          targetStudent={{
+            id: studentData.id,
+            name: studentData.name,
+            grade: studentData.grade,
+          }}
+          onDocumentSaved={(doc) => {
+            if (doc.pages.length > 0) {
+              setScannedAttachments(doc.pages.map(p => p.dataUrl));
+              setAttachmentName(`Doc_${doc.categoryLabel.replace(/\s+/g, '_')}_${doc.id}.jpg`);
+            }
+            setIsScannerOpen(false);
+          }}
+          onClose={() => setIsScannerOpen(false)}
+        />
+      )}
 
     </div>
   );

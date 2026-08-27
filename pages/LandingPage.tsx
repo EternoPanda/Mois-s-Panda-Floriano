@@ -28,6 +28,7 @@ import {
 import { DemoRequest, User as UserType, UserRole, School } from '../types';
 import { listenToSchools } from '../utils/firebase';
 import { TeacherCandidateModal } from '../components/TeacherCandidateModal';
+import { getSystemSupportConfig, listenToSupportConfig, SystemSupportConfig, DEFAULT_SUPPORT_CONFIG } from '../utils/supportConfig';
 import classroomHeroBg from '../src/assets/images/classroom_hero_bg_1784281496931.jpg';
 
 const PROVINCES = [
@@ -44,8 +45,10 @@ interface LandingPageProps {
 const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isTeacherModalOpen, setIsTeacherModalOpen] = useState(false);
+  const [teacherModalMode, setTeacherModalMode] = useState<'create' | 'manage'>('create');
   const [availableSchools, setAvailableSchools] = useState<School[]>([]);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [supportConfig, setSupportConfig] = useState<SystemSupportConfig>(() => getSystemSupportConfig());
   const [formData, setFormData] = useState({
     schoolName: '',
     responsibleName: '',
@@ -63,8 +66,12 @@ const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
         setAvailableSchools(data);
       }
     });
+    const unsubSupport = listenToSupportConfig((cfg) => {
+      if (cfg) setSupportConfig(cfg);
+    });
     return () => {
       if (typeof unsub === 'function') unsub();
+      if (typeof unsubSupport === 'function') unsubSupport();
     };
   }, []);
 
@@ -201,18 +208,14 @@ const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
               user.role === UserRole.TEACHER ? '/dashboard/teacher' :
               user.role === UserRole.STUDENT ? '/dashboard/student' : '/dashboard/guardian'
             ) : '/'}
-            className="flex items-center gap-3 cursor-pointer"
+            className="flex items-center gap-3 cursor-pointer group transition-transform hover:scale-105"
           >
-            <div className="bg-white/10 p-2.5 rounded-2xl border border-white/20 shadow-lg backdrop-blur-md">
-              <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 14l9-5-9-5-9 5 9 5z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-              </svg>
-            </div>
-            <div className="text-left flex flex-col">
-              <span className="text-2xl font-black tracking-tight leading-none text-white">Teu Futuro</span>
-              <span className="text-[9px] uppercase tracking-widest text-green-200 font-bold mt-1">Plataforma Educacional</span>
-            </div>
+            <img 
+              src="/logo.png" 
+              alt="Teu Futuro - Plataforma Educacional" 
+              className="h-12 sm:h-16 w-auto object-contain drop-shadow-md"
+              referrerPolicy="no-referrer"
+            />
           </Link>
           
           <div className="flex items-center gap-6">
@@ -577,18 +580,31 @@ const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
                       </li>
                     ))}
                   </ul>
-                  <div className="pt-4 flex flex-col sm:flex-row gap-3">
+                  <div className="pt-4 flex flex-col sm:flex-row flex-wrap gap-3">
                     <button 
                       type="button"
-                      onClick={() => setIsTeacherModalOpen(true)}
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider px-8 py-4 rounded-xl transition duration-300 shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                      onClick={() => {
+                        setTeacherModalMode('create');
+                        setIsTeacherModalOpen(true);
+                      }}
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider px-6 py-4 rounded-xl transition duration-300 shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 cursor-pointer active:scale-95"
                     >
                       <Sparkles className="w-4 h-4 text-yellow-300" />
-                      <span>Criar Perfil de Candidatura Docente</span>
+                      <span>Candidatura ao Banco de Talentos</span>
+                    </button>
+                    <button 
+                      type="button"
+                      onClick={() => {
+                        setTeacherModalMode('manage');
+                        setIsTeacherModalOpen(true);
+                      }}
+                      className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-black text-xs uppercase tracking-wider px-6 py-4 rounded-xl transition duration-300 shadow-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                    >
+                      <span>🔍 Consultar / Editar Candidatura</span>
                     </button>
                     <Link 
                       to="/login"
-                      className="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-black text-xs uppercase tracking-wider px-8 py-4 rounded-xl transition duration-300 shadow-xs text-center"
+                      className="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-black text-xs uppercase tracking-wider px-6 py-4 rounded-xl transition duration-300 shadow-xs text-center flex items-center justify-center"
                     >
                       Aceder ao Diário de Classe
                     </Link>
@@ -711,12 +727,14 @@ const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
                 </div>
                 <h2 className="text-4xl font-black text-slate-900 tracking-tight uppercase leading-none">Contacto Oficial</h2>
                 <p className="text-gray-500 font-bold uppercase text-xs tracking-widest mt-2">
-                  Estamos prontos para atender a sua escola e tirar as suas dúvidas
+                  {supportConfig.partnerHeadline || 'Estamos prontos para atender a sua escola e tirar as suas dúvidas'}
                 </p>
               </div>
 
               <p className="text-sm text-slate-500 font-medium leading-relaxed">
-                Seja um parceiro do ecossistema <span className="font-bold text-slate-800">Teu Futuro</span> e impulsione a captação de novos alunos, simplifique a cobrança de propinas e melhore a relação com os encarregados de educação.
+                {supportConfig.partnerSubtext || (
+                  <>Seja um parceiro do ecossistema <span className="font-bold text-slate-800">Teu Futuro</span> e impulsione a captação de novos alunos, simplifique a cobrança de propinas e melhore a relação com os encarregados de educação.</>
+                )}
               </p>
 
               <div className="space-y-6 pt-4">
@@ -726,8 +744,8 @@ const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
                   </div>
                   <div>
                     <p className="text-[10px] text-slate-400 font-black uppercase tracking-wider">Ligue ou WhatsApp</p>
-                    <p className="text-sm font-black text-slate-800 mt-0.5">+244 934 521 102</p>
-                    <p className="text-xs text-slate-400 mt-0.5">Disponível de Segunda a Sábado, das 8h às 18h</p>
+                    <p className="text-sm font-black text-slate-800 mt-0.5">{supportConfig.phone || supportConfig.whatsapp || '+244 975 391 163'}</p>
+                    <p className="text-xs text-slate-400 mt-0.5">{supportConfig.phoneAvailability || 'Disponível de Segunda a Sábado, das 8h às 18h'}</p>
                   </div>
                 </div>
 
@@ -737,8 +755,8 @@ const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
                   </div>
                   <div>
                     <p className="text-[10px] text-slate-400 font-black uppercase tracking-wider">E-mail Oficial</p>
-                    <p className="text-sm font-black text-slate-800 mt-0.5">contacto@teufuturo.ao</p>
-                    <p className="text-xs text-slate-400 mt-0.5">Respondemos em até 24 horas úteis</p>
+                    <p className="text-sm font-black text-slate-800 mt-0.5">{supportConfig.email || supportConfig.gmail || 'contacto@teufuturo.ao'}</p>
+                    <p className="text-xs text-slate-400 mt-0.5">{supportConfig.emailResponseTime || 'Respondemos em até 24 horas úteis'}</p>
                   </div>
                 </div>
 
@@ -748,10 +766,35 @@ const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
                   </div>
                   <div>
                     <p className="text-[10px] text-slate-400 font-black uppercase tracking-wider">Sede Central</p>
-                    <p className="text-sm font-black text-slate-800 mt-0.5">Edifício Panda Floriano, 2º Andar</p>
-                    <p className="text-xs text-slate-400 mt-0.5">Viana, Luanda, Angola</p>
+                    <p className="text-sm font-black text-slate-800 mt-0.5">{supportConfig.address || 'Edifício Panda Floriano, 2º Andar'}</p>
+                    <p className="text-xs text-slate-400 mt-0.5">{supportConfig.municipalityProvince || 'Viana, Luanda, Angola'}</p>
                   </div>
                 </div>
+
+                {/* Facebook Official Link */}
+                {(supportConfig.facebookUrl || true) && (
+                  <div className="flex gap-4 items-start">
+                    <div className="w-11 h-11 rounded-xl bg-blue-50 text-[#1877F2] flex items-center justify-center shrink-0 border border-blue-100">
+                      <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fillRule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-slate-400 font-black uppercase tracking-wider">Página Oficial</p>
+                      <a
+                        href={supportConfig.facebookUrl || 'https://www.facebook.com/profile.php?id=61593766170091&mibextid=wwXIfr&mibextid=wwXIfr'}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm font-black text-[#1877F2] hover:underline inline-flex items-center gap-1.5 mt-0.5"
+                        title="Visitar nossa Página Oficial no Facebook"
+                      >
+                        <span>{supportConfig.facebookName || 'Facebook'}</span>
+                        <span className="text-[10px] text-slate-400">↗</span>
+                      </a>
+                      <p className="text-xs text-slate-400 mt-0.5">Acompanhe as nossas novidades e publicações oficiais</p>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Small Visual Map/Network mockup */}
@@ -1299,6 +1342,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ user }) => {
         isOpen={isTeacherModalOpen}
         onClose={() => setIsTeacherModalOpen(false)}
         schools={availableSchools}
+        initialMode={teacherModalMode}
       />
     </div>
   );

@@ -408,10 +408,17 @@ const Login: React.FC<LoginProps> = ({ onLogin, user }) => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
       <div className="max-w-md w-full bg-white p-10 rounded-[2.5rem] shadow-2xl border border-gray-100">
-        <div className="text-center mb-10">
-          <div className="mx-auto h-20 w-20 bg-green-600 rounded-3xl flex items-center justify-center text-white text-4xl font-black shadow-lg">TF</div>
-          <h2 className="mt-6 text-3xl font-black text-gray-900 tracking-tight">Iniciar Sessão</h2>
-          <p className="text-gray-400 font-bold uppercase text-[8px] tracking-[0.2em] mt-2">Teu Futuro • Portal Único</p>
+        <div className="text-center mb-8">
+          <div className="flex justify-center mb-4">
+            <img 
+              src="/logo.png" 
+              alt="Teu Futuro - Plataforma Educacional" 
+              className="h-16 sm:h-20 w-auto object-contain drop-shadow-md"
+              referrerPolicy="no-referrer"
+            />
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">Iniciar Sessão</h2>
+          <p className="text-gray-400 font-bold uppercase text-[9px] tracking-[0.2em] mt-1.5">Portal Unificado de Acesso Seguro</p>
         </div>
 
         <form className="space-y-6" onSubmit={handleSubmit}>

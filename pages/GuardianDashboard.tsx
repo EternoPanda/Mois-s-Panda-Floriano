@@ -941,12 +941,14 @@ export const GuardianDashboard: React.FC = () => {
         <div className="p-6 overflow-y-auto space-y-6">
           {/* Brand Logo */}
           <div className="hidden md:flex items-center gap-3 border-b border-slate-800 pb-5">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center font-black text-white text-lg shadow-lg shadow-indigo-500/20">
-              TF
-            </div>
+            <img 
+              src="/logo.png" 
+              alt="Teu Futuro" 
+              className="h-10 w-auto object-contain"
+              referrerPolicy="no-referrer"
+            />
             <div>
-              <h2 className="font-black text-sm text-white uppercase tracking-tight leading-none">Teu Futuro</h2>
-              <span className="text-[9px] font-black text-indigo-400 tracking-wider uppercase">Portal de Encarregados</span>
+              <span className="text-[9px] font-black text-emerald-400 tracking-wider uppercase block">Portal de Encarregados</span>
             </div>
           </div>
 

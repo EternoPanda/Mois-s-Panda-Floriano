@@ -402,6 +402,48 @@ export type CandidateAcademicDegree =
 
 export type CandidateStatus = 'available' | 'under_review' | 'interview' | 'shortlisted' | 'hired' | 'archived';
 
+export type SchoolDocumentCategory =
+  | 'bi_passaporte'
+  | 'certificado_habilitacoes'
+  | 'atestado_medico'
+  | 'comprovativo_pagamento'
+  | 'trabalho_prova'
+  | 'foto_tipo_passe'
+  | 'justificativo_falta'
+  | 'contrato_declaracao'
+  | 'outro';
+
+export interface ScannedPage {
+  id: string;
+  dataUrl: string; // Base64 image
+  filterApplied?: 'original' | 'document_bw' | 'magic_color' | 'grayscale';
+  rotation?: number; // 0, 90, 180, 270
+  timestamp: string;
+}
+
+export interface SchoolDocument {
+  id: string;
+  schoolId: string;
+  title: string;
+  category: SchoolDocumentCategory;
+  categoryLabel: string;
+  studentId?: string;
+  studentName?: string;
+  teacherId?: string;
+  teacherName?: string;
+  uploaderId: string;
+  uploaderName: string;
+  uploaderRole: UserRole;
+  pages: ScannedPage[];
+  notes?: string;
+  status: 'pending' | 'verified' | 'rejected' | 'archived';
+  verifiedBy?: string;
+  verifiedAt?: string;
+  createdAt: string;
+  fileSizeEstimateKb?: number;
+  syncStatus?: 'synced' | 'pending' | 'local';
+}
+
 export interface TeacherCandidate {
   id: string;
   protocolNumber: string; // Ex: CAND-2026-9812
@@ -433,9 +475,11 @@ export interface TeacherCandidate {
   
   // Profile Bio & Expectations
   bio: string;
+  skills?: string[]; // Competências e habilidades pedagógicas e técnicas
   salaryExpectation?: string;
   additionalCertificates?: string[];
   cvFileName?: string;
+  cvUrl?: string;
   
   // Recruitment Tracking by Schools
   status: CandidateStatus;
